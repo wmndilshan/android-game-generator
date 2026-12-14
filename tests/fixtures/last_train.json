@@ -1,0 +1,1675 @@
+{
+  "title": "අවසන් දුම්රිය (The Last Train)",
+  "logline": "අවුරුදු විස්සකට පෙර කුණාටුවක් අතරේ සමනල ඇල්ල දුම්රිය ස්ථානයෙන් අතුරුදහන් වූ දුම්රිය ගැන රහසිගත පණිවිඩයක් ලැබූ කවිඳු (24), රාත්‍රී 11:50 ට වැහි බරින් තෙමී එම නැවතුමට පැමිණ, ස්ථානාධිපති ජයසේනගේ බොරුව, නෙත්මිගේ නැති වූ සහෝදරයා සහ අවුරුදු විස්සක් පැරණි සංඥා රහසක් එක් රාත්‍රියක් තුළ හෙළිදරව් කරයි.",
+  "language": "si",
+  "protagonist_name": "කවිඳු",
+  "start": "n1_arrival",
+  "characters": [
+    {
+      "id": "kavindu",
+      "name": "කවිඳු",
+      "role": "ප්‍රධාන චරිතය",
+      "gender": "male",
+      "look": "වයස 24, සිහින් ශරීරය, කළු කෙටි කොණ්ඩය, නාවික නිල් ජැකට්ටුව, අඟුරු අළු T-ෂර්ට්, උරහිස් බෑගය",
+      "personality": "නිහඬ, නිරීක්ෂණශීලී, සැක සහිත, තමන් ඇදහිය නොහැකි දේ පිළිගැනීමට මැලි වන නමුත් අවසානයේ නිර්භීත",
+      "asset_query": "realistic young man navy jacket",
+      "accent": "#7FB2E8"
+    },
+    {
+      "id": "jayasena",
+      "name": "ජයසේන",
+      "role": "දුම්රිය ස්ථානාධිපති",
+      "gender": "male",
+      "look": "වයස 67, කෙට්ටු, අළු කෙස්, මැකී ගිය දුම්රිය නිල ඇඳුම, පැරණි තොප්පිය, පිත්තල යතුරු මිටිය",
+      "personality": "වෙහෙසට පත්, රහසක් රැගෙන ජීවත් වන, මුලින් රළු නමුත් වරද පිළිගැනීමට සූදානම්",
+      "asset_query": "realistic elderly man railway uniform",
+      "accent": "#E8B44A"
+    },
+    {
+      "id": "nethmi",
+      "name": "නෙත්මි",
+      "role": "සහායක / ආදරණීය චරිතය",
+      "gender": "female",
+      "look": "වයස 22, සිහින්, දිගු කළු කෙස්, තෙත් මැරූන් දිගු අත් ඇඳුම, තෙමුණු ෂෝල් එකක්",
+      "personality": "බියගුලු නමුත් අධිෂ්ඨානශීලී, සහෝදරයා ගැන විශ්වාසය, කවිඳු විශ්වාස කිරීමට උත්සාහ කරන",
+      "asset_query": "realistic young woman maroon sweater",
+      "accent": "#C86B7A"
+    }
+  ],
+  "locations": [
+    {
+      "id": "A",
+      "name": "ස්ථාන ඇතුල්වීමේ දොරටුව (වැසි)",
+      "kind": "interior",
+      "time": "night",
+      "furniture": [
+        "lamp",
+        "table"
+      ]
+    },
+    {
+      "id": "B",
+      "name": "ප්‍රධාන වේදිකාව (11:50 ඔරලෝසුව)",
+      "kind": "street",
+      "time": "night",
+      "furniture": [
+        "lamp"
+      ]
+    },
+    {
+      "id": "C",
+      "name": "ටිකට් කාර්යාලය",
+      "kind": "interior",
+      "time": "night",
+      "furniture": [
+        "counter",
+        "desk",
+        "lamp",
+        "bookshelf"
+      ]
+    },
+    {
+      "id": "D",
+      "name": "ස්ථානාධිපති කාර්යාලය",
+      "kind": "interior",
+      "time": "night",
+      "furniture": [
+        "desk",
+        "bookshelf",
+        "lamp",
+        "plant"
+      ]
+    },
+    {
+      "id": "E",
+      "name": "ලොක් වූ පාලක කාමරය",
+      "kind": "interior",
+      "time": "night",
+      "furniture": [
+        "desk",
+        "table",
+        "lamp"
+      ]
+    },
+    {
+      "id": "F",
+      "name": "උමං මාර්ගය සහ දුම්රිය මාර්ගය",
+      "kind": "nature",
+      "time": "night",
+      "furniture": []
+    },
+    {
+      "id": "G",
+      "name": "අවසන් වේදිකාව (දුම්රිය)",
+      "kind": "rooftop",
+      "time": "night",
+      "furniture": [
+        "lamp"
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "id": "Evidence",
+      "label": "සාක්ෂි",
+      "min": 0,
+      "max": 5,
+      "initial": 0,
+      "meter": true
+    },
+    {
+      "id": "NethmiTrust",
+      "label": "නෙත්මි කෙරෙහි විශ්වාසය",
+      "min": 0,
+      "max": 5,
+      "initial": 0,
+      "meter": true
+    },
+    {
+      "id": "JayasenaTrust",
+      "label": "ජයසේන කෙරෙහි විශ්වාසය",
+      "min": 0,
+      "max": 5,
+      "initial": 0,
+      "meter": true
+    },
+    {
+      "id": "Preparation",
+      "label": "සූදානම",
+      "min": 0,
+      "max": 3,
+      "initial": 0,
+      "meter": true
+    },
+    {
+      "id": "Survival",
+      "label": "ජීවත් වීම",
+      "min": 0,
+      "max": 1,
+      "initial": 1,
+      "meter": true
+    }
+  ],
+  "items": [
+    {
+      "id": "ticket",
+      "name": "පැරණි ටිකට්පත",
+      "description": "ටිකට් කවුළුව යටින් වැටී තිබූ, වර්ෂ 20ක් පැරණි ටිකට්පතක්. දිනය මැකී ගොස්, නමක් ඉතිරිව ඇත.",
+      "location": "C",
+      "effects": [
+        {
+          "var": "Evidence",
+          "add": 1,
+          "set": null,
+          "flag": "",
+          "give": ""
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "name": "කැඩී ගිය පිටුව සහිත ලෙජරය",
+      "description": "මගීන් 41ක් වාර්තා වී ඇති නමුත් එක් පිටුවක් ඉරා දමා ඇත.",
+      "location": "D",
+      "effects": [
+        {
+          "var": "Evidence",
+          "add": 1,
+          "set": null,
+          "flag": "",
+          "give": ""
+        }
+      ]
+    },
+    {
+      "id": "photo",
+      "name": "මගියාගේ ඡායාරූපය",
+      "description": "ක්‍රීම් ෂර්ට් ඇඳි, වයස 30ක් පමණ මිනිසෙකුගේ පැරණි ඡායාරූපයක්. මුහුණ සෙවනැල්ලෙන් වැසී ඇත.",
+      "location": "D",
+      "effects": [
+        {
+          "var": "Evidence",
+          "add": 1,
+          "set": null,
+          "flag": "",
+          "give": ""
+        }
+      ]
+    },
+    {
+      "id": "watch",
+      "name": "12ට නතර වූ ඔරලෝසුව",
+      "description": "කැඩී ගිය අත් ඔරලෝසුවක්. කටු දෙකම 12:00 ට නතර වී ඇත.",
+      "location": "F",
+      "effects": [
+        {
+          "var": "Evidence",
+          "add": 1,
+          "set": null,
+          "flag": "",
+          "give": ""
+        }
+      ]
+    },
+    {
+      "id": "note",
+      "name": "සංඥා කේතය සහිත ඉරා දැමූ සටහන",
+      "description": "ඉරා දැමූ කොළ කැබැල්ලක් මත ලියා ඇති සංඥා කේතයක්.",
+      "location": "E",
+      "effects": [
+        {
+          "var": "Evidence",
+          "add": 1,
+          "set": null,
+          "flag": "",
+          "give": ""
+        },
+        {
+          "var": "Preparation",
+          "add": 1,
+          "set": null,
+          "flag": "",
+          "give": ""
+        },
+        {
+          "var": "",
+          "add": 0,
+          "set": null,
+          "flag": "has_signal_code",
+          "give": ""
+        }
+      ]
+    },
+    {
+      "id": "torch",
+      "name": "ටෝච් ලයිට්",
+      "description": "ටිකට් කාර්යාලයේ ලාච්චුවේ තිබූ පැරණි නමුත් වැඩ කරන ටෝච් ලයිට්.",
+      "location": "C",
+      "effects": [
+        {
+          "var": "Preparation",
+          "add": 1,
+          "set": null,
+          "flag": "",
+          "give": ""
+        },
+        {
+          "var": "",
+          "add": 0,
+          "set": null,
+          "flag": "has_torch",
+          "give": ""
+        }
+      ]
+    },
+    {
+      "id": "key",
+      "name": "පාලක කාමරයේ යතුර",
+      "description": "පිත්තල යතුරු මිටියෙන් ලබාගත් යතුර.",
+      "location": "D",
+      "effects": [
+        {
+          "var": "Preparation",
+          "add": 1,
+          "set": null,
+          "flag": "",
+          "give": ""
+        },
+        {
+          "var": "",
+          "add": 0,
+          "set": null,
+          "flag": "has_key",
+          "give": ""
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "A",
+      "title": "සත්‍යයේ අවසන් සංඥාව",
+      "text": "කවිඳු සංඥා කේතය භාවිතයෙන් ලීවරය ඇද, රතු එළි දල්වයි. අවුරුදු විස්සකට පෙර අතුරුදහන් වූ දුම්රිය නැවතත් උමං මාර්ගයෙන් පිටව යයි. ජයසේන තම වරද පිළිගනී. සත්‍යය හෙළි වේ.",
+      "requires": [
+        {
+          "var": "Evidence",
+          "op": ">=",
+          "value": 4,
+          "flag": "",
+          "item": "",
+          "is_true": true
+        },
+        {
+          "var": "Preparation",
+          "op": ">=",
+          "value": 2,
+          "flag": "",
+          "item": "",
+          "is_true": true
+        },
+        {
+          "var": "",
+          "op": ">=",
+          "value": 0,
+          "flag": "signal_changed",
+          "item": "",
+          "is_true": true
+        }
+      ],
+      "priority": 40
+    },
+    {
+      "id": "C",
+      "title": "ජීවිතයක් වෙනුවෙන්",
+      "text": "කවිඳු දුම්රියට නොනැගී උමං මාර්ගයට දිව ගොස් නෙත්මිගේ සහෝදරයා බේරා ගනී. දුම්රිය ඔවුන් පසු කර යයි.",
+      "requires": [
+        {
+          "var": "",
+          "op": ">=",
+          "value": 0,
+          "flag": "rescued_brother",
+          "item": "",
+          "is_true": true
+        }
+      ],
+      "priority": 30
+    },
+    {
+      "id": "B",
+      "title": "අවසන් මගියා",
+      "text": "කවිඳු දුම්රියට නැගී, අවුරුදු විස්සක් පැරණි මගීන් සමඟ අතුරුදහන් වේ.",
+      "requires": [
+        {
+          "var": "",
+          "op": ">=",
+          "value": 0,
+          "flag": "boarded_train",
+          "item": "",
+          "is_true": true
+        }
+      ],
+      "priority": 20
+    },
+    {
+      "id": "D",
+      "title": "තවමත් නොවිසඳුණු අභිරහස",
+      "text": "කවිඳු ස්ථානයෙන් පලා යයි. රහස එහිම රැඳී තිබේ.",
+      "requires": [
+        {
+          "var": "",
+          "op": ">=",
+          "value": 0,
+          "flag": "escaped",
+          "item": "",
+          "is_true": true
+        }
+      ],
+      "priority": 10
+    }
+  ],
+  "scoring": {
+    "terms": [
+      {
+        "vars": [
+          "Evidence"
+        ],
+        "weight": 40.0
+      },
+      {
+        "vars": [
+          "NethmiTrust",
+          "JayasenaTrust"
+        ],
+        "weight": 30.0
+      },
+      {
+        "vars": [
+          "Preparation"
+        ],
+        "weight": 20.0
+      },
+      {
+        "vars": [
+          "Survival"
+        ],
+        "weight": 10.0
+      }
+    ],
+    "labels": [
+      {
+        "min": 80,
+        "label": "සත්‍යය හෙළි කළ විමර්ශකයා"
+      },
+      {
+        "min": 60,
+        "label": "දක්ෂ විමර්ශකයා"
+      },
+      {
+        "min": 40,
+        "label": "අසම්පූර්ණ සත්‍යය"
+      },
+      {
+        "min": 0,
+        "label": "අභිරහස තුළ අතරමං වූවා"
+      }
+    ]
+  },
+  "ui": {
+    "continue": "ඉදිරියට",
+    "evidence": "සාක්ෂි",
+    "journal": "දිනපොත",
+    "pause": "විරාමය",
+    "decide": "තීරණය කරන්න",
+    "play_again": "නැවත ක්‍රීඩා කරන්න",
+    "main_menu": "ප්‍රධාන මෙනුව",
+    "new_game": "නව ක්‍රීඩාව",
+    "score": "ලකුණු",
+    "ending": "අවසානය",
+    "survival": "ජීවත් වීම",
+    "survival_yes": "ඔව්",
+    "survival_no": "නැහැ",
+    "empty": "තවම කිසිවක් නැහැ",
+    "close": "වසන්න",
+    "resume": "දිගටම",
+    "chapter_complete": "පරිච්ඡේදය අවසන්",
+    "endings_found": "සොයාගත් අවසාන",
+    "need_shards": "ස්ඵටික ප්‍රමාණවත් නැහැ",
+    "settings": "සැකසුම්",
+    "music": "සංගීතය",
+    "sfx": "ශබ්ද",
+    "vibration": "කම්පනය",
+    "back": "ආපසු",
+    "shards": "ස්ඵටික",
+    "best": "හොඳම",
+    "clues": "සාක්ෂි",
+    "final_score": "අවසන් ලකුණු",
+    "collected": "එකතු කළා",
+    "choices_title": "තීරණ"
+  },
+  "nodes": [
+    {
+      "id": "n1_arrival",
+      "location": "A",
+      "chapter": "පළමු පරිච්ඡේදය: අවසන් දුම්රිය",
+      "shot": "wide",
+      "present": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "රාත්‍රී 11:50. සමනල ඇල්ල දුම්රිය ස්ථානය වැසී ගොස් අවුරුදු විස්සක්.",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "narrator",
+          "text": "තද වැස්සක්. කහ පැහැති ලාම්පු එළිය තෙත් පස මත වැටී ගලා යයි.",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "you",
+          "text": "මේ තමයි... පණිවිඩයේ කිව්ව තැන.",
+          "mood": "nervous"
+        },
+        {
+          "speaker": "narrator",
+          "text": "\"අද රෑ 12ට එන දුම්රියට නගින්න එපා. ඇත්ත දැනගන්න ඕන නම් පාලක කාමරයට යන්න.\"",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "you",
+          "text": "මේ පණිවිඩය එව්වේ කවුද? මම මෙතන මොකද කරන්නේ?",
+          "mood": "nervous"
+        }
+      ],
+      "prompt": "",
+      "choices": [
+        {
+          "id": "c1_reply",
+          "text": "පණිවිඩයට පිළිතුරු දෙන්න",
+          "next": "n2_encounter",
+          "requires": [],
+          "effects": [
+            {
+              "var": "Evidence",
+              "add": 1,
+              "set": null,
+              "flag": "",
+              "give": ""
+            }
+          ],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "c1_inspect",
+          "text": "නොසලකා ස්ථානය පරීක්ෂා කරන්න",
+          "next": "n2_encounter",
+          "requires": [],
+          "effects": [
+            {
+              "var": "Preparation",
+              "add": 1,
+              "set": null,
+              "flag": "",
+              "give": ""
+            }
+          ],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "c1_leave",
+          "text": "වහාම මෙතැනින් පලා යන්න",
+          "next": "e_escape_early",
+          "requires": [],
+          "effects": [
+            {
+              "var": "",
+              "add": 0,
+              "set": null,
+              "flag": "escaped",
+              "give": ""
+            }
+          ],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        }
+      ],
+      "on_enter": [],
+      "next": "",
+      "chapter_end": false,
+      "ending": ""
+    },
+    {
+      "id": "n2_encounter",
+      "location": "B",
+      "chapter": "පළමු පරිච්ඡේදය: අවසන් දුම්රිය",
+      "shot": "two_shot",
+      "present": [
+        "nethmi",
+        "jayasena"
+      ],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "ප්‍රධාන වේදිකාවේ ඔරලෝසුව 11:50 ට නතර වී ඇත. ධූමය අතරින් ලාම්පුව ගිලිහෙමින් ඇත.",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "nethmi",
+          "text": "අනේ... ඔයා මට උදව් කරන්න පුළුවන්ද?",
+          "mood": "nervous"
+        },
+        {
+          "speaker": "nethmi",
+          "text": "මගේ නංගිගේ මල්ලි උමං මාර්ගයට ගියා. ආපහු ආවේ නෑ.",
+          "mood": "sad"
+        },
+        {
+          "speaker": "jayasena",
+          "text": "නවත්තන්න! මේ ස්ථානයෙන් අවුරුදු විස්සක් තිස්සේ දුම්රියක් ගියේ නෑ.",
+          "mood": "angry"
+        },
+        {
+          "speaker": "jayasena",
+          "text": "මෙතන රහස් නෑ. ඔයා ගෙදර යන්න.",
+          "mood": "angry"
+        }
+      ],
+      "prompt": "",
+      "choices": [
+        {
+          "id": "c2_help",
+          "text": "නෙත්මිට උදව් කරන්න",
+          "next": "n3_explore",
+          "requires": [],
+          "effects": [
+            {
+              "var": "NethmiTrust",
+              "add": 2,
+              "set": null,
+              "flag": "",
+              "give": ""
+            },
+            {
+              "var": "",
+              "add": 0,
+              "set": null,
+              "flag": "tunnel_open",
+              "give": ""
+            }
+          ],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "c2_question",
+          "text": "ජයසේනගෙන් ප්‍රශ්න අසන්න",
+          "next": "n3_explore",
+          "requires": [],
+          "effects": [
+            {
+              "var": "Evidence",
+              "add": 1,
+              "set": null,
+              "flag": "",
+              "give": ""
+            },
+            {
+              "var": "",
+              "add": 0,
+              "set": null,
+              "flag": "office_unlocked",
+              "give": ""
+            }
+          ],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "c2_alone",
+          "text": "තනිවම පරීක්ෂා කරන්න",
+          "next": "n3_explore",
+          "requires": [],
+          "effects": [
+            {
+              "var": "Preparation",
+              "add": 1,
+              "set": null,
+              "flag": "",
+              "give": ""
+            }
+          ],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        }
+      ],
+      "on_enter": [],
+      "next": "",
+      "chapter_end": false,
+      "ending": ""
+    },
+    {
+      "id": "n3_explore",
+      "location": "B",
+      "chapter": "පරීක්ෂණය",
+      "shot": "wide",
+      "present": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "වේදිකාවේ ඔරලෝසුව තවමත් 11:50 ට නතර වී ඇත.",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "narrator",
+          "text": "ධූමය බිම දිගේ ගලා යයි. ලාම්පුව නිතර නිතර මැකී නැවත දැල්වේ.",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "you",
+          "text": "මෙතන තැන් ගොඩක්. කොහෙන්ද පටන් ගන්නේ?",
+          "mood": "nervous"
+        },
+        {
+          "speaker": "narrator",
+          "text": "වැස්ස දිගටම වැටේ. කුමන දිශාවක් තෝරා ගනීද?",
+          "mood": "neutral"
+        }
+      ],
+      "prompt": "",
+      "choices": [
+        {
+          "id": "n3_explore_1",
+          "text": "ටිකට් කාර්යාලයට යන්න",
+          "next": "n4_ticket_office",
+          "requires": [],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "n3_explore_2",
+          "text": "ස්ථානාධිපති කාර්යාලයට යන්න",
+          "next": "n5_master_office",
+          "requires": [],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "n3_explore_3",
+          "text": "උමං මාර්ගයට යන්න",
+          "next": "n7_tunnel",
+          "requires": [],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "n3_explore_4",
+          "text": "පාලක කාමරය අසලට යන්න",
+          "next": "n6_control_room",
+          "requires": [],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        }
+      ],
+      "on_enter": [],
+      "next": "",
+      "chapter_end": false,
+      "ending": ""
+    },
+    {
+      "id": "n4_ticket_office",
+      "location": "C",
+      "chapter": "ටිකට් කාර්යාලය",
+      "shot": "two_shot",
+      "present": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "ටිකට් කවුළුව වසා ඇත. දූවිලි වැසී ගිය කවුළුවක්.",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "narrator",
+          "text": "මේසය උඩ ලාච්චුවක්. යටින් කොළ පාට කොළ කැබැල්ලක් ඇත.",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "you",
+          "text": "මෙතන යට යමක් තියෙනවා. ලාච්චුව ලොක් වෙලා.",
+          "mood": "surprised"
+        },
+        {
+          "speaker": "narrator",
+          "text": "ඔබ ලාච්චුව දෙස නැමී බලයි. යතුරක් නැත.",
+          "mood": "neutral"
+        }
+      ],
+      "prompt": "",
+      "choices": [
+        {
+          "id": "c_break_drawer",
+          "text": "ලාච්චුව කඩන්න",
+          "next": "n4_ticket_office",
+          "requires": [],
+          "effects": [
+            {
+              "var": "",
+              "add": 0,
+              "set": null,
+              "flag": "",
+              "give": "ticket"
+            }
+          ],
+          "once": true,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "c_take_torch",
+          "text": "ටෝච් ලයිට් ගන්න",
+          "next": "n4_ticket_office",
+          "requires": [],
+          "effects": [
+            {
+              "var": "",
+              "add": 0,
+              "set": null,
+              "flag": "",
+              "give": "torch"
+            }
+          ],
+          "once": true,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "c_leave_ticket",
+          "text": "පිටව යන්න",
+          "next": "n3_explore",
+          "requires": [],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        }
+      ],
+      "on_enter": [],
+      "next": "",
+      "chapter_end": false,
+      "ending": ""
+    },
+    {
+      "id": "n5_master_office",
+      "location": "D",
+      "chapter": "ස්ථානාධිපති කාර්යාලය",
+      "shot": "wide",
+      "present": [
+        "jayasena"
+      ],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "දොර ඇරෙන විට පැරණි කඩදාසි සහ තෙල් සුවඳක් නාසයට වදිනවා.",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "narrator",
+          "text": "කහ පැහැති ලාම්පුව යට මේසයක්, පොත් රාක්කයක් සහ කොළ පැහැති ශාකයක්.",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "jayasena",
+          "text": "මෙතනට ආවේ කවුද කිව්වේ? මෙතන තියෙන දේවල් අපේ නොවෙයි.",
+          "mood": "angry"
+        },
+        {
+          "speaker": "narrator",
+          "text": "බිත්තියේ පිත්තල යතුරු මිටියක් එල්ලී තිබෙනවා. ලාච්චුවක් අඩක් විවෘතයි.",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "you",
+          "text": "මට ටිකක් වෙලා මෙතන ඉන්න පුළුවන්ද?",
+          "mood": "nervous"
+        }
+      ],
+      "prompt": "",
+      "choices": [
+        {
+          "id": "n5_master_office_1",
+          "text": "ලෙජරය පරීක්ෂා කරන්න",
+          "next": "n5_master_office",
+          "requires": [],
+          "effects": [
+            {
+              "var": "",
+              "add": 0,
+              "set": null,
+              "flag": "",
+              "give": "ledger"
+            }
+          ],
+          "once": true,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "n5_master_office_2",
+          "text": "මේසයේ ඡායාරූපය දෙස බලන්න",
+          "next": "n5_master_office",
+          "requires": [],
+          "effects": [
+            {
+              "var": "",
+              "add": 0,
+              "set": null,
+              "flag": "",
+              "give": "photo"
+            }
+          ],
+          "once": true,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "n5_master_office_3",
+          "text": "යතුරු මිටියෙන් යතුරක් ගන්න",
+          "next": "n5_master_office",
+          "requires": [],
+          "effects": [
+            {
+              "var": "",
+              "add": 0,
+              "set": null,
+              "flag": "",
+              "give": "key"
+            }
+          ],
+          "once": true,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "n5_master_office_4",
+          "text": "ජයසේන සමඟ කතා කරන්න",
+          "next": "n5_master_office",
+          "requires": [],
+          "effects": [
+            {
+              "var": "JayasenaTrust",
+              "add": 1,
+              "set": null,
+              "flag": "",
+              "give": ""
+            }
+          ],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "n5_master_office_5",
+          "text": "පිටව යන්න",
+          "next": "n3_explore",
+          "requires": [],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        }
+      ],
+      "on_enter": [],
+      "next": "",
+      "chapter_end": false,
+      "ending": ""
+    },
+    {
+      "id": "n6_control_room",
+      "location": "E",
+      "chapter": "ලොක් වූ පාලක කාමරය",
+      "shot": "close",
+      "present": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "යකඩ දොරක්. උඩින් පැරණි අකුරු: 'පාලක කාමරය'.",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "narrator",
+          "text": "දොර අද්දරින් සීතල සුළඟක් සහ දුරින් රේඩියෝ ශබ්දයක් ඇසෙනවා.",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "you",
+          "text": "මේ දොර ඇතුළේ තමයි ඇත්ත සඟවලා තියෙන්නේ.",
+          "mood": "nervous"
+        },
+        {
+          "speaker": "narrator",
+          "text": "අවුරුදු විස්සක පිත්තල අගුලක්, තවමත් ශක්තිමත්.",
+          "mood": "neutral"
+        }
+      ],
+      "prompt": "",
+      "choices": [
+        {
+          "id": "n6_control_room_1",
+          "text": "යතුර භාවිතා කරන්න",
+          "next": "n6_inside",
+          "requires": [
+            {
+              "var": "",
+              "op": ">=",
+              "value": 0,
+              "flag": "",
+              "item": "key",
+              "is_true": true
+            }
+          ],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "n6_control_room_2",
+          "text": "දොර බලෙන් කඩන්න",
+          "next": "n6_inside",
+          "requires": [
+            {
+              "var": "Evidence",
+              "op": ">=",
+              "value": 3,
+              "flag": "",
+              "item": "",
+              "is_true": true
+            }
+          ],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "n6_control_room_3",
+          "text": "ආපසු යන්න",
+          "next": "n3_explore",
+          "requires": [],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        }
+      ],
+      "on_enter": [],
+      "next": "",
+      "chapter_end": false,
+      "ending": ""
+    },
+    {
+      "id": "n6_inside",
+      "location": "E",
+      "chapter": "පාලක කාමරය",
+      "shot": "over_shoulder",
+      "present": [
+        "jayasena"
+      ],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "ලීවර අතර මැකී ගිය කොළ කැබැල්ලක් බිම වැටී ඇත.",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "jayasena",
+          "text": "ඔය ලීවරයට අත තියන්න එපා. ඒක ඔයාට තේරෙන්නේ නෑ.",
+          "mood": "nervous"
+        }
+      ],
+      "prompt": "",
+      "choices": [
+        {
+          "id": "n6_inside_1",
+          "text": "බිම වැටී තිබෙන සටහන අහුලා ගන්න",
+          "next": "n6_inside",
+          "requires": [],
+          "effects": [
+            {
+              "var": "",
+              "add": 0,
+              "set": null,
+              "flag": "",
+              "give": "note"
+            }
+          ],
+          "once": true,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "n6_inside_2",
+          "text": "ජයසේන සමඟ මුහුණ දෙන්න",
+          "next": "n6_confession",
+          "requires": [
+            {
+              "var": "Evidence",
+              "op": ">=",
+              "value": 4,
+              "flag": "",
+              "item": "",
+              "is_true": true
+            }
+          ],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "n6_inside_3",
+          "text": "පාලක කාමරයෙන් පිටව යන්න",
+          "next": "n3_explore",
+          "requires": [],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        }
+      ],
+      "on_enter": [],
+      "next": "",
+      "chapter_end": false,
+      "ending": ""
+    },
+    {
+      "id": "n6_confession",
+      "location": "E",
+      "chapter": "පාලක කාමරය",
+      "shot": "close",
+      "present": [
+        "kavindu",
+        "jayasena"
+      ],
+      "lines": [
+        {
+          "speaker": "jayasena",
+          "text": "එදා රෑ මම සංඥාව වෙනස් කළා. මම හිතුවේ ඒකෙන් හැමෝම බේරෙයි කියලා. ඒත් එක් මගියෙක් අතුරුදහන් වුණා.",
+          "mood": "sad"
+        },
+        {
+          "speaker": "kavindu",
+          "text": "ඔබ ඒක අවුරුදු විස්සක් පුරා සඟවාගෙන හිටියා.",
+          "mood": "angry"
+        },
+        {
+          "speaker": "jayasena",
+          "text": "දැන් මට ඉතුරු වෙලා තියෙන්නේ සත්‍යය විතරයි. ඔබ තීරණය කරන්න.",
+          "mood": "nervous"
+        },
+        {
+          "speaker": "narrator",
+          "text": "ඔරලෝසුව 11:58. උමං මාර්ගයෙන් සීතල සුළඟක් එයි.",
+          "mood": "neutral"
+        }
+      ],
+      "prompt": "",
+      "choices": [
+        {
+          "id": "n6_confession_1",
+          "text": "සංඥාව වෙනස් කරන්න",
+          "next": "e_signal",
+          "requires": [
+            {
+              "var": "",
+              "op": ">=",
+              "value": 0,
+              "flag": "",
+              "item": "note",
+              "is_true": true
+            }
+          ],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "n6_confession_2",
+          "text": "උමං මාර්ගයට යන්න",
+          "next": "n7_tunnel",
+          "requires": [],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "n6_confession_3",
+          "text": "දුම්රියට නගින්න",
+          "next": "e_board",
+          "requires": [],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "n6_confession_4",
+          "text": "මෙතනින් පලා යන්න",
+          "next": "e_escape_early",
+          "requires": [],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        }
+      ],
+      "on_enter": [],
+      "next": "",
+      "chapter_end": false,
+      "ending": ""
+    },
+    {
+      "id": "n7_tunnel",
+      "location": "F",
+      "chapter": "උමං මාර්ගය",
+      "shot": "wide",
+      "present": [
+        "nethmi"
+      ],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "උමං මාර්ගයේ කළු කට ඉදිරියෙන් නෙත්මි නතර වී සිටී. ඇගේ ෂෝල් එක තෙමී ගොස්.",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "nethmi",
+          "text": "මල්ලි ඇතුළට ගියා... ආපහු ආවේ නෑ.",
+          "mood": "sad"
+        },
+        {
+          "speaker": "narrator",
+          "text": "උමං මාර්ගයෙන් සීතල සුළං රැල්ලක්. දුම්රිය මාර්ගයේ යකඩ රෝද සේදී යන ශබ්දයක්.",
+          "mood": "nervous"
+        },
+        {
+          "speaker": "nethmi",
+          "text": "ඔයා මට උදව් කරන්නද? නැත්නම් මේ රෑ මම තනියම යන්නද?",
+          "mood": "nervous"
+        }
+      ],
+      "prompt": "",
+      "choices": [
+        {
+          "id": "c_search_tunnel",
+          "text": "මාර්ගය දිගේ ටිකක් ඉදිරියට ගොස් බලන්න",
+          "next": "n7_tunnel",
+          "requires": [],
+          "effects": [
+            {
+              "var": "",
+              "add": 0,
+              "set": null,
+              "flag": "",
+              "give": "watch"
+            }
+          ],
+          "once": true,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "c_enter_tunnel",
+          "text": "නෙත්මි සමඟ උමං මාර්ගයට ඇතුළු වන්න",
+          "next": "n7_brother",
+          "requires": [
+            {
+              "var": "",
+              "op": ">=",
+              "value": 0,
+              "flag": "tunnel_open",
+              "item": "",
+              "is_true": true
+            }
+          ],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "c_tunnel_info",
+          "text": "තොරතුරු සොයා ආපසු වේදිකාවට යන්න",
+          "next": "n3_explore",
+          "requires": [],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "c_tunnel_abandon",
+          "text": "සොයා යාම අත්හැර දමන්න",
+          "next": "n8_final",
+          "requires": [],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        }
+      ],
+      "on_enter": [],
+      "next": "",
+      "chapter_end": false,
+      "ending": ""
+    },
+    {
+      "id": "n7_brother",
+      "location": "F",
+      "chapter": "උමං මාර්ගය",
+      "shot": "close",
+      "present": [
+        "nethmi"
+      ],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "ටෝච් එළිය උමං බිත්තියේ ඇදී යයි. දුම්රිය මාර්ගය අයිනේ කොල්ලෙක් වැතිර සිටී.",
+          "mood": "surprised"
+        },
+        {
+          "speaker": "nethmi",
+          "text": "මල්ලි! ඔයා ජීවතුන් අතර!",
+          "mood": "happy"
+        },
+        {
+          "speaker": "narrator",
+          "text": "ඔහුගේ අතේ තිබූ ඔරලෝසුව 12:00 ට නතර වී ඇත. ඔහු සුවසේ හුස්ම ගනී.",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "nethmi",
+          "text": "ඔයා නැත්නම්... මම දන්නේ නෑ. ස්තූතියි, කවිඳු.",
+          "mood": "happy"
+        }
+      ],
+      "prompt": "",
+      "choices": [
+        {
+          "id": "c_bring_out",
+          "text": "ඔහුව උස්සාගෙන එළියට ගෙන එන්න",
+          "next": "n8_final",
+          "requires": [],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        }
+      ],
+      "on_enter": [
+        {
+          "var": "",
+          "add": 0,
+          "set": null,
+          "flag": "rescued_brother",
+          "give": ""
+        },
+        {
+          "var": "NethmiTrust",
+          "add": 1,
+          "set": null,
+          "flag": "",
+          "give": ""
+        }
+      ],
+      "next": "",
+      "chapter_end": false,
+      "ending": ""
+    },
+    {
+      "id": "n8_final",
+      "location": "G",
+      "chapter": "අවසන් වේදිකාව",
+      "shot": "wide",
+      "present": [
+        "nethmi",
+        "jayasena"
+      ],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "වේදිකාවේ පහන් නිවී ගොස්. වැස්ස තුනී වී ඇත.",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "narrator",
+          "text": "ඈතින් දුම්රියක නළා හඬක්. උමං මාර්ගයෙන් එළි දෙකක් ලඟා වේ.",
+          "mood": "surprised"
+        },
+        {
+          "speaker": "nethmi",
+          "text": "කවිඳු... ඒක එනවා. ඇත්තටම එනවා!",
+          "mood": "nervous"
+        },
+        {
+          "speaker": "jayasena",
+          "text": "රතු එළිය දාන්න පුළුවන් නම්... ඒක නවත්තන්න පුළුවන්.",
+          "mood": "nervous"
+        },
+        {
+          "speaker": "you",
+          "text": "මගේ අත ලීවරය දෙසට ඇදෙනවා. තීරණය දැන්.",
+          "mood": "neutral"
+        }
+      ],
+      "prompt": "",
+      "choices": [
+        {
+          "id": "n8_final_1",
+          "text": "සංඥාව වෙනස් කර දුම්රිය නවත්වන්න",
+          "next": "e_signal",
+          "requires": [
+            {
+              "var": "",
+              "op": ">=",
+              "value": 0,
+              "flag": "has_signal_code",
+              "item": "",
+              "is_true": true
+            }
+          ],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "n8_final_2",
+          "text": "දුම්රියට නගින්න",
+          "next": "e_board",
+          "requires": [],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "n8_final_3",
+          "text": "නෙත්මිගේ සහෝදරයා බේරා ගන්න",
+          "next": "e_rescue",
+          "requires": [
+            {
+              "var": "",
+              "op": ">=",
+              "value": 0,
+              "flag": "rescued_brother",
+              "item": "",
+              "is_true": true
+            }
+          ],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        },
+        {
+          "id": "n8_final_4",
+          "text": "ස්ථානයෙන් පලා යන්න",
+          "next": "e_escape",
+          "requires": [],
+          "effects": [],
+          "once": false,
+          "premium": false,
+          "cost": 0
+        }
+      ],
+      "on_enter": [],
+      "next": "",
+      "chapter_end": false,
+      "ending": ""
+    },
+    {
+      "id": "e_signal",
+      "location": "E",
+      "chapter": "පාලක කාමරය",
+      "shot": "close",
+      "present": [
+        "kavindu",
+        "jayasena"
+      ],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "ලීවරය අදින විට යකඩ කටහඬක් නැගේ. රතු එළි සීතල ලෙස දැල්වේ.",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "kavindu",
+          "text": "සංඥාව රතු වුණා. දැන් දුම්රිය නවතින්න ඕන.",
+          "mood": "nervous"
+        },
+        {
+          "speaker": "jayasena",
+          "text": "එදා රෑ මම සංඥාව වෙනස් කළා. මම හිතුවේ ඒකෙන් හැමෝම බේරෙයි කියලා. ඒත් එක් මගියෙක් අතුරුදහන් වුණා.",
+          "mood": "sad"
+        },
+        {
+          "speaker": "narrator",
+          "text": "ඔහුගේ අත් දෙක පිත්තල යතුරු මිටිය මත වෙව්ලයි.",
+          "mood": "neutral"
+        }
+      ],
+      "prompt": "",
+      "choices": [],
+      "on_enter": [
+        {
+          "var": "",
+          "add": 0,
+          "set": null,
+          "flag": "signal_changed",
+          "give": ""
+        }
+      ],
+      "next": "",
+      "chapter_end": false,
+      "ending": "auto"
+    },
+    {
+      "id": "e_board",
+      "location": "G",
+      "chapter": "අවසන් දුම්රිය",
+      "shot": "wide",
+      "present": [
+        "kavindu"
+      ],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "දුම්රියේ දොර ඉබේම විවෘත වේ. ඇතුළත කිසිවෙකු නැති සිසිල් අඳුරක්.",
+          "mood": "nervous"
+        },
+        {
+          "speaker": "narrator",
+          "text": "කවිඳු එක පියවරක් ඉදිරියට තබයි. පසුපසින් සංඥා එළි නිවී යයි.",
+          "mood": "sad"
+        },
+        {
+          "speaker": "you",
+          "text": "මම නගිනවා. ඇත්ත මටම බලාගන්න ඕන.",
+          "mood": "nervous"
+        },
+        {
+          "speaker": "narrator",
+          "text": "දොර වැසී යයි. දුම්රිය උමං මාර්ගය තුළට නිහඬව ඇදී යයි.",
+          "mood": "sad"
+        }
+      ],
+      "prompt": "",
+      "choices": [],
+      "on_enter": [
+        {
+          "var": "",
+          "add": 0,
+          "set": null,
+          "flag": "boarded_train",
+          "give": ""
+        }
+      ],
+      "next": "",
+      "chapter_end": false,
+      "ending": "auto"
+    },
+    {
+      "id": "e_rescue",
+      "location": "F",
+      "chapter": "උමං මාර්ගය",
+      "shot": "over_shoulder",
+      "present": [
+        "kavindu",
+        "nethmi"
+      ],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "කවිඳු ටෝච් එළිය උමං මුඛයට යොමු කරයි. දුම්රිය හෑන් එක දුරින් නැගෙයි.",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "nethmi",
+          "text": "එතන! ගල් බැම්ම ළඟ! ඒ මගේ මල්ලි!",
+          "mood": "nervous"
+        },
+        {
+          "speaker": "narrator",
+          "text": "තෙමුණු කොල්ලෙක් ගල් බැම්මේ එල්ලී සිටී. ඔහුගේ අත ලිස්සා යයි.",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "you",
+          "text": "අත දෙන්න! මම අල්ලගන්නම්!",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "narrator",
+          "text": "කවිඳු ඔහුගේ අත අල්ලා ගොස් පසුපසට ඇද ගනී. දෙදෙනාම මඩ තට්ටුවට වැටෙති.",
+          "mood": "neutral"
+        }
+      ],
+      "prompt": "",
+      "choices": [],
+      "on_enter": [],
+      "next": "",
+      "chapter_end": false,
+      "ending": "auto"
+    },
+    {
+      "id": "e_escape",
+      "location": "G",
+      "chapter": "අවසන් වේදිකාව",
+      "shot": "wide",
+      "present": [],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "දුම්රියේ ඉදිරිපස එළි වේදිකාව මතට කඩා වැදෙයි.",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "narrator",
+          "text": "කවිඳු පිටුපස හැරී, වැස්ස හරහා ඇති අඳුරු පියගැට පෙළ දෙස බලයි.",
+          "mood": "nervous"
+        },
+        {
+          "speaker": "you",
+          "text": "මට මේක තනියම උසුලන්න බෑ. මම යනවා.",
+          "mood": "nervous"
+        },
+        {
+          "speaker": "narrator",
+          "text": "ඔහු ධාවනය වන පියවරින් අඳුරට එළියට බසී.",
+          "mood": "sad"
+        },
+        {
+          "speaker": "narrator",
+          "text": "පසුපසින් දුම්රිය නළාවක් නිහඬව වැස්සේ දිය වී යයි.",
+          "mood": "neutral"
+        }
+      ],
+      "prompt": "",
+      "choices": [],
+      "on_enter": [
+        {
+          "var": "",
+          "add": 0,
+          "set": null,
+          "flag": "escaped",
+          "give": ""
+        }
+      ],
+      "next": "",
+      "chapter_end": false,
+      "ending": "auto"
+    },
+    {
+      "id": "e_escape_early",
+      "location": "A",
+      "chapter": "පලා යාම",
+      "shot": "wide",
+      "present": [
+        "kavindu"
+      ],
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "කවිඳු කුඩාරම් දොරටුවෙන් ආපසු හැරී, වැස්සට එරෙහිව පාරට බැස ගනී.",
+          "mood": "sad"
+        },
+        {
+          "speaker": "you",
+          "text": "මට මේක ඕන නැහැ. මම ගෙදර යනවා.",
+          "mood": "nervous"
+        },
+        {
+          "speaker": "narrator",
+          "text": "පිටුපසින් දුම්රිය හොරණෑවක් නොඇසේ. ඔරලෝසුව තවමත් 11:50 ය.",
+          "mood": "neutral"
+        },
+        {
+          "speaker": "narrator",
+          "text": "සමනල ඇල්ලේ රහස ඔහු නොදැනම එහිම රැඳී තිබේ.",
+          "mood": "sad"
+        }
+      ],
+      "prompt": "",
+      "choices": [],
+      "on_enter": [
+        {
+          "var": "",
+          "add": 0,
+          "set": null,
+          "flag": "escaped",
+          "give": ""
+        }
+      ],
+      "next": "",
+      "chapter_end": false,
+      "ending": "D"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "gamefactory"
+version = "0.1.0"
+description = "Autonomous Godot game factory that builds and tests Android games from a prompt"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "langchain>=1.0",
+  "langchain-core>=1.0",
+  "langgraph>=1.0",
+  "langgraph-checkpoint-sqlite>=3.0",
+  "langchain-anthropic",
+  "langchain-openai",
+  "langchain-google-genai",
+  "inngest>=0.5",
+  "fastapi",
+  "uvicorn",
+  "websockets",
+  "httpx",
+  "pillow",
+  "pydantic>=2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff"]
+
+[project.scripts]
+gamefactory = "gamefactory.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gamefactory"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 140
+src = ["src", "tests"]
+extend-exclude = ["references", ".tools", ".venv", "workspace"]

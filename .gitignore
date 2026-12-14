@@ -1,0 +1,33 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.mypy_cache/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local toolchain and generated games
+.tools/
+workspace/
+
+# Web
+web/node_modules/
+web/.next/
+web/out/
+web/tsconfig.tsbuildinfo
+web/next-env.d.ts
+web/.env*.local
+
+# Godot imports
+.godot/
+*.uid
+
+# OS and editors
+.DS_Store
+*.log
