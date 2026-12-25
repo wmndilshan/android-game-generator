@@ -403,7 +403,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
 		_edit_tap((event as InputEventScreenTouch).position)
 		get_viewport().set_input_as_handled()
-	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed and not DisplayServer.is_touchscreen_available():
 		_edit_tap((event as InputEventMouseButton).position)
 		get_viewport().set_input_as_handled()
 
