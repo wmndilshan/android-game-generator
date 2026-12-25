@@ -16,7 +16,7 @@ PROMPTS = {
     "An arcade kart racing game on a seaside track": ("racing", "chase"),
     "A neon endless runner through a city": ("runner", "chase"),
     "A snowy mountain platformer with jumping and stars to collect": ("platformer", "side"),
-    "A cozy puzzle game about arranging furniture": ("blank", "top_down"),
+    "A cozy puzzle game about arranging furniture": ("puzzle2d", "fixed"),
     "An episode style romance drama where my choices change the ending": ("story", "fixed"),
 }
 
