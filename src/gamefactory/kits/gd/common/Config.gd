@@ -48,6 +48,7 @@ func _register_actions() -> void:
 		"gas": [KEY_W, KEY_UP],
 		"brake": [KEY_S, KEY_DOWN],
 		"slide": [KEY_SHIFT],
+		"undo": [KEY_Z],
 		"pause": [KEY_ESCAPE],
 	}
 	for action: String in bindings.keys():

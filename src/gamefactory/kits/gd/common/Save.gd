@@ -1,6 +1,6 @@
 extends Node
 ## Persistent player data in user://save.json.
-## Owned keys: settings, best, shards, perks, hints, story, endings.
+## Owned keys: settings, best, shards, perks, hints, story, endings, levels.
 ## Systems may write only Save.data["inventory"] and Save.data["quest"]. Do not reuse the owned keys.
 
 const PATH: String = "user://save.json"
@@ -13,6 +13,7 @@ var data: Dictionary = {
 	"hints": [],
 	"story": {},
 	"endings": [],
+	"levels": {},
 }
 
 
