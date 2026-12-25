@@ -25,11 +25,11 @@ func _process(delta: float) -> void:
 
 
 func segment_height() -> float:
-	return 46.0
+	return 52.0
 
 
 func width() -> float:
-	return 112.0
+	return 150.0
 
 
 func total_height() -> float:
@@ -46,8 +46,8 @@ func _draw() -> void:
 	VectorArt.rounded_rect(self, body, GLASS, 26.0)
 	VectorArt.rounded_outline(self, body, accent if selected else GLASS_EDGE, 26.0, 7.0 if selected else 5.0)
 	# neck and cap
-	VectorArt.rounded_rect(self, Rect2(-22.0, -total_h - 24.0, 44.0, 26.0), GLASS, 10.0)
-	VectorArt.rounded_rect(self, Rect2(-27.0, -total_h - 34.0, 54.0, 14.0), Config.color("palette.player", Color(0.3, 0.6, 0.9)), 6.0)
+	VectorArt.rounded_rect(self, Rect2(-28.0, -total_h - 28.0, 56.0, 30.0), GLASS, 12.0)
+	VectorArt.rounded_rect(self, Rect2(-33.0, -total_h - 42.0, 66.0, 16.0), Config.color("palette.player", Color(0.3, 0.6, 0.9)), 8.0)
 	# colour segments from the bottom up
 	var y := -26.0
 	for i in segments.size():
@@ -56,9 +56,10 @@ func _draw() -> void:
 		if flash > 0.0 and i == segments.size() - 1:
 			colour = colour.lerp(Color.WHITE, flash * 0.35)
 		VectorArt.rounded_rect(self, Rect2(-w / 2.0 + 8.0, y - seg_h + 4.0, w - 16.0, seg_h - 5.0), colour, 10.0)
+		VectorArt.rounded_rect(self, Rect2(-w / 2.0 + 8.0, y - seg_h + 4.0, w - 16.0, 10.0), colour.lightened(0.28), 5.0)
 		y -= seg_h
 	# glass shine
-	VectorArt.rounded_rect(self, Rect2(-w / 2.0 + 12.0, -total_h + 12.0, 12.0, total_h - 24.0), SHINE, 6.0)
+	VectorArt.rounded_rect(self, Rect2(-w / 2.0 + 16.0, -total_h + 16.0, 14.0, total_h - 32.0), SHINE, 7.0)
 	if selected:
-		VectorArt.ring(self, Vector2(0.0, -total_h / 2.0), 30.0, accent, 5.0)
-		VectorArt.dot(self, Vector2(0.0, -total_h / 2.0), 6.0, accent)
+		VectorArt.ring(self, Vector2(0.0, -total_h / 2.0), 36.0, accent, 5.0)
+		VectorArt.dot(self, Vector2(0.0, -total_h / 2.0), 7.0, accent)
