@@ -17,7 +17,7 @@ from gamefactory.pipeline.llm import USAGE, get_chat_model, get_vision_model, ll
 from gamefactory.pipeline.plan import TodoTracker, default_features, insert_features, next_pending_feature, progress, resolve_depth, set_status
 from gamefactory.pipeline.playtest import is_blank, llm_playtest, scripted_playtest
 from gamefactory.pipeline.tools.project import extract_errors, make_project_tools
-from gamefactory.pipeline.tools.research import make_research_tools, search_available
+from gamefactory.pipeline.tools.research import collect_references, make_research_tools, search_available
 from gamefactory.pipeline.state import FactoryState
 from gamefactory.assets.library import download_many, load_manifest, save_manifest, search_assets
 from gamefactory.assets.models import AssetRecord
@@ -143,10 +143,19 @@ RATE_LIMIT_BACKOFF_SECONDS = (30, 60, 120)
 
 
 def _stream_agent(tools: list, system_text: str, request: str, recursion_limit: int, response_format: Any = None) -> tuple:
-    """Run the agent, waiting out provider rate limits instead of failing the whole todo."""
+    """Run the agent, waiting out provider rate limits instead of failing the whole todo.
+
+    A reply that never calls a tool is not accepted when tools were provided and this is not a
+    structured-output turn.
+    """
     for delay in (*RATE_LIMIT_BACKOFF_SECONDS, None):
         try:
-            return _stream_agent_once(tools, system_text, request, recursion_limit, response_format)
+            text, structured, calls = _stream_agent_once(tools, system_text, request, recursion_limit, response_format)
+            if tools and response_format is None and calls == 0:
+                emit("message", {"role": "assistant", "text": "The model answered without using a tool. Asking it to call the tools."})
+                retry = request + "\n\nYou have not called any tool. Call the tools now. Do not finish from memory."
+                text, structured, calls = _stream_agent_once(tools, system_text, retry, recursion_limit, response_format)
+            return text, structured
         except Exception as error:
             limited = any(marker in f"{type(error).__name__} {error}" for marker in RATE_LIMIT_MARKERS)
             if not limited or delay is None:
@@ -156,14 +165,24 @@ def _stream_agent(tools: list, system_text: str, request: str, recursion_limit: 
     raise RuntimeError("unreachable")
 
 
+def _real_tool_calls(message: Any, schema_name: str) -> int:
+    """Count tool calls that are real work. The structured-output schema tool does not count."""
+    count = 0
+    for call in getattr(message, "tool_calls", []) or []:
+        if call.get("name") and call.get("name") != schema_name:
+            count += 1
+    return count
+
+
 def _stream_agent_once(tools: list, system_text: str, request: str, recursion_limit: int, response_format: Any = None) -> tuple:
     from langchain.agents import create_agent
     from langchain.agents.structured_output import ToolStrategy
 
     # Tool-calling structured output works on every provider; native JSON-schema mode does not (e.g. DeepSeek).
     strategy = ToolStrategy(response_format) if response_format is not None else None
+    schema_name = getattr(response_format, "__name__", "")
     agent = create_agent(get_chat_model("code"), tools=tools, system_prompt=_system(system_text), response_format=strategy)
-    last_text, structured = "", None
+    last_text, structured, calls = "", None, 0
     for update in agent.stream({"messages": [HumanMessage(request)]}, config={"recursion_limit": recursion_limit}, stream_mode="updates"):
         for payload in update.values():
             if not isinstance(payload, dict):
@@ -171,8 +190,10 @@ def _stream_agent_once(tools: list, system_text: str, request: str, recursion_li
             for message in payload.get("messages") or []:
                 text = _emit_message(message)
                 last_text = text or last_text
+                if getattr(message, "type", "") == "ai":
+                    calls += _real_tool_calls(message, schema_name)
             structured = payload.get("structured_response", structured)
-    return last_text, structured
+    return last_text, structured, calls
 
 
 def _run_agent(tools: list, system_text: str, request: str, recursion_limit: int = 80) -> str:
@@ -294,19 +315,63 @@ def understand(state: FactoryState) -> Dict[str, Any]:
     return {**_llm_usage_patch(), "ir": ir, "log": [f"understood '{ir['game']['title']}' ({ir['game']['dimension']} {ir['game']['camera']}) via {mode}"]}
 
 
+def _genre_label(game: Dict[str, Any]) -> str:
+    genre = game.get("genre", "")
+    if isinstance(genre, list):
+        return " ".join(str(part) for part in genre)
+    return str(genre)
+
+
+def _attach_sources(brief: DesignBrief, hits: List[Dict[str, Any]]) -> DesignBrief:
+    """Keep the brief tied to pages that were actually fetched. A model-only brief has no sources."""
+    if brief.references:
+        return brief
+    brief.references = [
+        Reference(title=hit.get("title") or hit["url"], url=hit["url"], takeaway=(hit.get("content") or "")[:180])
+        for hit in hits[:4]
+        if hit.get("url")
+    ]
+    return brief
+
+
 def research(state: FactoryState) -> Dict[str, Any]:
     if not (_use_llm(state) and search_available()):
         reason = "no LLM" if not _use_llm(state) else "TAVILY_API_KEY not set"
         return {"log": [f"research skipped ({reason})"]}
     ir = state["ir"]
-    request = f"Game: {ir['game']['title']} - {ir['game']['genre']} {ir['game']['dimension']} {ir['game']['camera']}, setting {ir['world']['environment']}.\nPrompt: {state['prompt']}"
+    game = ir.get("game", {})
+    world = ir.get("world", {})
+    hits, dossier = collect_references(
+        str(game.get("title", "")),
+        _genre_label(game),
+        str(world.get("environment", "")),
+        state.get("prompt", ""),
+    )
+    if not hits:
+        return {"log": ["research crawled but found no pages"]}
+    request = (
+        f"Game: {game.get('title', '')} - {_genre_label(game)} {game.get('dimension', '')} {game.get('camera', '')}, "
+        f"setting {world.get('environment', '')}.\nPrompt: {state.get('prompt', '')}\n\n"
+        "These pages were already searched and fetched. Base the brief on them. "
+        "Call web_search or fetch_page only when one of these sources is not enough.\n\n"
+        f"{dossier[:8000]}"
+    )
+    brief = None
     try:
         _, brief = _stream_agent(make_research_tools(), instructions.RESEARCH_PROMPT, request, 24, response_format=DesignBrief)
     except Exception as error:
-        return {"log": [f"research failed ({type(error).__name__}); continuing without a brief"]}
+        emit("message", {"role": "assistant", "text": f"Research model failed ({type(error).__name__}). Writing the brief from the pages already fetched."})
     if brief is None:
-        return {"log": ["research produced no brief"]}
-    return {"brief": brief.model_dump(), "log": [f"research: {brief.art_direction[:160]}"]}
+        try:
+            brief = structured(get_chat_model("fast"), DesignBrief).invoke(
+                [SystemMessage(content=instructions.RESEARCH_PROMPT), HumanMessage(content=request)]
+            )
+        except Exception as error:
+            return {"log": [f"research crawled {len(hits)} pages but the brief failed ({type(error).__name__})"]}
+    if brief is None:
+        return {"log": [f"research crawled {len(hits)} pages but produced no brief"]}
+    brief = _attach_sources(brief, hits)
+    return {"brief": brief.model_dump(), "log": [f"research: {len(hits)} sources, {brief.art_direction[:140]}"]}
 
 
 def plan(state: FactoryState) -> Dict[str, Any]:

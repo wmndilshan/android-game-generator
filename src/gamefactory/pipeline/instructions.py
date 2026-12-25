@@ -83,8 +83,8 @@ Choose ONE next action to explore the game like a first-time player: start the g
 Report `issue` whenever you see a visible problem (black or frozen screen, overlapping UI, controls not responding, error text). Set `finished` once you have exercised movement, an action button and the HUD, or if the game is clearly broken."""
 
 RESEARCH_PROMPT = """You are a game designer researching references before a small Android game is built.
-Use web_search (and fetch_page when a result looks valuable) to find: how well-reviewed games in this genre look and feel, concrete mechanics that make them fun on a touch screen, art-direction and palette cues, and the kinds of props/textures a low-poly scene would need.
-Run at most six searches. Then answer with the structured design brief: a one-paragraph art direction, the lighting mood (look_preset: daylight, sunset, overcast, night or neon), 4-6 hex colours, feel targets (pace, camera, juice), mechanics notes, asset ideas (plain English), and the most useful references with a one-line takeaway each."""
+Pages are already attached to the request. Cite those URLs in the brief. Use web_search and fetch_page only to fill a gap they do not cover.
+The brief needs: a one-paragraph art direction, the lighting mood (look_preset: daylight, sunset, overcast, night or neon), 4-6 hex colours, feel targets (pace, camera, juice), mechanics notes, asset ideas (plain English), and the most useful references with a one-line takeaway each."""
 
 PLAN_PROMPT = """You are the tech lead for a small Android game made in Godot 4. Given the game IR and design brief, list 4-6 concrete implementation features in build order.
 Order: controls and camera, core loop, enemies or obstacles, HUD and win/lose, then game feel (audio, particles, lighting). Titles are short imperative phrases.

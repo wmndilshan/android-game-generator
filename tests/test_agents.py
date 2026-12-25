@@ -74,6 +74,15 @@ def test_graph_runs_nodes_in_order(monkeypatch):
     assert result["status"] == "success"
 
 
+def test_structured_output_is_not_counted_as_work():
+    from gamefactory.pipeline.stages._impl import _real_tool_calls
+
+    class Message:
+        tool_calls = [{"name": "DesignBrief", "args": {}}, {"name": "web_search", "args": {"query": "platformer"}}]
+
+    assert _real_tool_calls(Message(), "DesignBrief") == 1
+
+
 def test_usage_tracker_enforces_budget():
     tracker = UsageTracker(max_calls=2)
     tracker.on_chat_model_start({}, [])
@@ -140,7 +149,7 @@ def test_rate_limited_agent_runs_are_retried(monkeypatch):
         calls.append(1)
         if len(calls) < 3:
             raise GoogleRateLimitError("429 RESOURCE_EXHAUSTED")
-        return "done", None
+        return "done", None, 0
 
     sleeps = []
     monkeypatch.setattr(nodes, "_stream_agent_once", flaky)

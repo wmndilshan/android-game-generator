@@ -7,7 +7,7 @@ import pytest
 from PIL import Image
 
 from gamefactory.pipeline.tools.generate import SFX, make_generate_tools, synth_texture
-from gamefactory.pipeline.tools.research import fetch_page_raw, html_to_text, web_search_raw
+from gamefactory.pipeline.tools.research import collect_references, fetch_page_raw, html_to_text, research_queries, web_search_raw
 from gamefactory.assets.library import fetch_allowed_url, search_assets
 from gamefactory.assets.models import AssetRecord
 from gamefactory.assets.providers.ambientcg import AmbientCGProvider
@@ -40,6 +40,57 @@ def test_search_requires_key(monkeypatch):
     monkeypatch.delenv("TAVILY_API_KEY", raising=False)
     with pytest.raises(RuntimeError):
         web_search_raw("x")
+
+
+def test_research_queries_are_specific():
+    queries = research_queries("Lantern Steps", "platformer", "forest", "a short quest then the flag")
+    assert queries[0].startswith("platformer")
+    assert "forest" in queries[1]
+    assert len(queries) == 3
+
+
+def test_collect_references_searches_and_fetches(monkeypatch):
+    monkeypatch.setenv("TAVILY_API_KEY", "tvly-test")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/search"):
+            return httpx.Response(200, json={"results": [{"title": "Touch platformers", "url": "https://ref.test/plat", "content": "coyote jump"}]})
+        if request.url.path.endswith("/extract"):
+            return httpx.Response(200, json={"results": [{"raw_content": "A touch platformer needs a readable jump button."}]})
+        return httpx.Response(404)
+
+    hits, dossier = collect_references("Lantern", "platformer", "forest", "quest", client=httpx.Client(transport=httpx.MockTransport(handler)))
+    assert hits[0]["url"] == "https://ref.test/plat"
+    assert "readable jump button" in dossier
+    assert "Search:" in dossier
+
+
+def test_research_brief_keeps_crawled_urls(monkeypatch):
+    from gamefactory.pipeline.stages._impl import DesignBrief, research
+
+    monkeypatch.setattr("gamefactory.pipeline.stages._impl._use_llm", lambda _state: True)
+    monkeypatch.setattr("gamefactory.pipeline.stages._impl.search_available", lambda: True)
+    monkeypatch.setattr(
+        "gamefactory.pipeline.stages._impl.collect_references",
+        lambda *args, **kwargs: ([{"title": "Touch platformers", "url": "https://ref.test/plat", "content": "coyote jump"}], "dossier text"),
+    )
+
+    def agent(*args, **kwargs):
+        assert "dossier text" in args[2]
+        brief = DesignBrief(
+            art_direction="Warm forest dusk",
+            palette=["#112233", "#445566", "#778899", "#aabbcc"],
+            feel_targets=["snappy jump"],
+            mechanics_notes=["two-step quest"],
+            asset_ideas=["lantern"],
+            references=[],
+        )
+        return "ok", brief
+
+    monkeypatch.setattr("gamefactory.pipeline.stages._impl._stream_agent", agent)
+    result = research({"ir": {"game": {"title": "Lantern", "genre": ["platformer"], "dimension": "3D", "camera": "side"}, "world": {"environment": "forest"}}, "prompt": "quest", "options": {}})
+    assert result["brief"]["references"][0]["url"] == "https://ref.test/plat"
+    assert result["brief"]["references"][0]["title"] == "Touch platformers"
 
 
 def test_fetch_page_falls_back_to_html_text(monkeypatch):

@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/Zombie.gd" id="1_zombie"]
+
+[node name="Main" type="Node"]
+
+[node name="Zombie" type="Node" parent="."]
+script = ExtResource("1_zombie")
