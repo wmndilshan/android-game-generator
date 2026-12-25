@@ -68,6 +68,107 @@ def cmd_generate(args: argparse.Namespace) -> int:
     return 0 if final.get("status") == "success" else 1
 
 
+def cmd_levels(args: argparse.Namespace) -> int:
+    """Inspect, generate and edit the 2D puzzle level pack (levels.json)."""
+    from gamefactory.levels import LevelEditor, pack_summary
+
+    project = Path(args.project) if args.project else PROJECT_PATH
+    path = project / "levels.json"
+    if args.action == "new":
+        args.mode = args.mode or "auto"
+        if not args.replace and path.is_file():
+            print(f"{path} already exists (use --replace)", file=sys.stderr)
+            return 2
+
+    editor = LevelEditor(path)
+    if args.action != "new":
+        if not editor.load():
+            print(f"no readable levels.json at {path}", file=sys.stderr)
+            return 2
+    if args.action in ("show", "remove", "move", "set") and args.index is None:
+        print("this action needs a level index (0-based)", file=sys.stderr)
+        return 2
+
+    if args.action == "list":
+        rows = pack_summary(editor.pack)
+        print(f"{len(rows)} levels in {path}\n")
+        for row in rows:
+            print(f"  {row['index']:3d}  {row['id']:<12} {row['mode']:<11} {row['difficulty']:<12} {row['name']}")
+        return 0
+
+    if args.action == "show":
+        _print_json(editor.require(args.index))
+        return 0
+
+    if args.action == "validate":
+        from gamefactory.levels import validate_pack
+
+        errors, warnings = validate_pack(editor.pack)
+        for warning in warnings:
+            print(f"[warn] {warning}")
+        for error in errors:
+            print(f"[FAIL] {error}")
+        if not errors:
+            print(f"OK: {editor.count()} levels, {len(warnings)} warnings")
+            return 0
+        print(f"{len(errors)} error(s)")
+        return 1
+
+    if args.action == "new":
+        editor.generate_pack(args.mode, args.count, args.seed)
+        saved, errors = editor.save()
+        if not saved:
+            print(f"generated pack failed validation: {errors[:3]}", file=sys.stderr)
+            return 1
+        print(f"wrote {len(editor.pack['levels'])} {args.mode} levels -> {path}")
+        return 0
+
+    if args.action == "add":
+        level = editor.add(mode=args.mode, copy_index=args.copy)
+        print(f"added {level['id']} ({level['mode']}) at index {editor.count() - 1}")
+        saved, errors = editor.save()
+        if not saved:
+            print(f"refusing to save: {errors[:3]}", file=sys.stderr)
+            return 1
+        return 0
+
+    if args.action == "remove":
+        level = editor.remove(args.index)
+        print(f"removed {level.get('id', '?')}")
+        saved, _ = editor.save()
+        return 0 if saved else 1
+
+    if args.action == "move":
+        if not args.assignments:
+            print("move needs a direction: `gamefactory levels move N up|down`", file=sys.stderr)
+            return 2
+        direction = args.assignments[0]
+        if direction not in ("up", "down"):
+            print(f"direction must be up or down, got {direction!r}", file=sys.stderr)
+            return 2
+        swapped = editor.move(args.index, direction)
+        print(f"level {args.index} is now index {swapped}")
+        editor.save()
+        return 0
+
+    if args.action == "set":
+        assignments = []
+        for pair in args.assignments:
+            if "=" not in pair:
+                print(f"assignment {pair!r} must look like key=value", file=sys.stderr)
+                return 2
+            key, value = pair.split("=", 1)
+            assignments.append((key, value))
+        level = editor.set_field(args.index, assignments)
+        print(f"set {len(assignments)} field(s) on {level.get('id', '?')}")
+        saved, errors = editor.save()
+        if not saved:
+            print(f"refusing to save: {errors[:3]}", file=sys.stderr)
+            return 1
+        return 0
+    return 2
+
+
 def cmd_graph(_: argparse.Namespace) -> int:
     from gamefactory.pipeline.graph import build_graph
 
@@ -265,6 +366,18 @@ def build_parser() -> argparse.ArgumentParser:
     generate.add_argument("--max-llm-calls", type=int, default=80)
     generate.add_argument("--depth", choices=("auto", "standard", "deep"), default="auto", help="auto detects quests, inventory, shops and similar systems")
     generate.set_defaults(func=cmd_generate)
+
+    levels = commands.add_parser("levels", help="Inspect, generate and edit 2D puzzle level packs (levels.json)")
+    levels.add_argument("action", choices=["list", "show", "validate", "new", "add", "remove", "move", "set"])
+    levels.add_argument("index", nargs="?", type=int, help="level index (0-based)")
+    levels.add_argument("assignments", nargs="*", help="for `set`: key=value pairs (dotted keys, JSON values); for `move`: up|down")
+    levels.add_argument("--mode", help="auto (mixed), water_sort, bus_fill or save_me")
+    levels.add_argument("--count", type=int, default=12, help="levels to generate for `new`")
+    levels.add_argument("--seed", type=int, default=7)
+    levels.add_argument("--copy", type=int, help="`add`: duplicate this level instead of generating")
+    levels.add_argument("--replace", action="store_true", help="`new`: overwrite an existing levels.json")
+    levels.add_argument("--project", help="project folder (default: workspace project)")
+    levels.set_defaults(func=cmd_levels)
 
     commands.add_parser("graph", help="Print the factory graph as Mermaid").set_defaults(func=cmd_graph)
 

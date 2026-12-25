@@ -61,6 +61,36 @@ Durable runs use Inngest. Start `npx inngest-cli@latest dev -u http://127.0.0.1:
 | `qa` | Gameplay checks on a physical device |
 | `test` | GDScript tests for the generated project |
 | `world` | Bake a terrain world and open the viewer |
+| `levels` | Inspect, generate, validate and edit 2D puzzle level packs |
+
+## 2D fill & puzzle pipeline
+
+The `puzzle2d` kit is a full 2D-first pipeline for hyper-casual fill/puzzle games — bottle fill / water sort, bus fill / colour bus fill, save me / pull the pin, match-3 style tap puzzles — with flat vector art drawn in code (no 3D assets needed).
+
+A prompt like *"a bottle fill game where I pour water between bottles"* routes to the kit, scaffolds a portrait Node2D project, and ships a guaranteed-solvable `levels.json` pack:
+
+```
+gamefactory generate --offline --no-android --prompt "save me pull the pin game"
+```
+
+Each level is `{id, name, mode: water_sort|bus_fill|save_me, data}` — the pack drives everything: number of levels, difficulty ramp, modes.
+
+### Level editing (humans and agents)
+
+- **In-game editor** (debug builds or `game_config.json` `editor.enabled: true`): the EDIT button opens a touch editor — tap bottles/queues/pins to edit, TEST plays the level instantly, SAVE writes `user://levels.json` (which the game loads instead of `res://levels.json`), JSON copies the level to the clipboard. Launch headlessly: `godot --path workspace/project -- --level-editor`.
+- **CLI** (agent-friendly, validated on every save):
+  ```
+  gamefactory levels list
+  gamefactory levels show 3
+  gamefactory levels validate
+  gamefactory levels new --mode water_sort --count 12 --replace
+  gamefactory levels set 3 name="Hard pour" data.capacity=4
+  gamefactory levels add --copy 3
+  gamefactory levels move 4 up
+  ```
+- **Direct file edits**: agents edit `levels.json` through the normal project tools; `gamefactory levels validate` checks solvability (water-sort levels are solved by a built-in solver) before a build ships.
+
+Set `editor.enabled: false` in `game_config.json` for production release builds.
 
 ## Layout
 

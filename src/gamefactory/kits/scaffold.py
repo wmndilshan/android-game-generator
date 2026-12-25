@@ -33,6 +33,21 @@ from gamefactory.kits.look import _look
 from gamefactory.pipeline.tools.generate import SFX, write_wav
 
 
+def _guess_fill_mode(ir: Dict[str, Any]) -> str:
+    """Pick the puzzle2d pack mode from the idea's own words."""
+    game = ir.get("game", {})
+    genre = game.get("genre", [])
+    genre = " ".join(genre) if isinstance(genre, list) else str(genre)
+    text = (genre + " " + " ".join(ir.get("mechanics", [])) + " " + str(game.get("title", ""))).lower()
+    if any(word in text for word in ("bottle", "water sort", "water_sort", "liquid", "pour", "sort")):
+        return "water_sort"
+    if any(word in text for word in ("bus", "bus_fill", "boarding", "seats", "crowd", "queue")):
+        return "bus_fill"
+    if any(word in text for word in ("save me", "save_me", "pull the pin", "pull pin", "pull_pin", "rescue", "pin")):
+        return "save_me"
+    return "auto"
+
+
 def build_config(ir: Dict[str, Any], assets: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
     assets = assets or []
     choice = choose_kit(ir)
@@ -56,6 +71,8 @@ def build_config(ir: Dict[str, Any], assets: Optional[List[Dict[str, Any]]] = No
         objective = {"type": "distance", "target": 1200, "intro": "Run as far as you can!"}
     elif kit == "story":
         objective = {"type": "story", "target": 1, "intro": "Make your choices - they change the ending."}
+    elif kit == "puzzle2d":
+        objective = {"type": "levels", "target": 12, "intro": "Solve every level to finish the pack."}
     elif kit == "blank":
         objective = {"type": "collect_all", "target": 5, "intro": "Collect the glowing orbs to win."}
     elif kit == "platformer":
@@ -78,6 +95,8 @@ def build_config(ir: Dict[str, Any], assets: Optional[List[Dict[str, Any]]] = No
         controls = {"joystick": True, "look_drag": False, "buttons": [{"action": "jump", "label": "JUMP"}]}
     elif kit == "story":
         controls = {"joystick": False, "look_drag": False, "buttons": []}
+    elif kit == "puzzle2d":
+        controls = {"joystick": False, "look_drag": False, "buttons": []}
     elif kit == "blank":
         controls = {"joystick": True, "look_drag": False, "buttons": [{"action": "fire", "label": "ACT"}]}
     elif choice["camera"] == "top_down":
@@ -85,7 +104,7 @@ def build_config(ir: Dict[str, Any], assets: Optional[List[Dict[str, Any]]] = No
     else:
         controls = {"joystick": True, "look_drag": True, "buttons": [{"action": "fire", "label": "FIRE"}, {"action": "jump", "label": "JUMP"}]}
 
-    score_label = {"racing": "Lap", "runner": "Distance", "blank": "Score"}.get(kit)
+    score_label = {"racing": "Lap", "runner": "Distance", "blank": "Score", "puzzle2d": "Level"}.get(kit)
     if score_label is None:
         score_label = collectibles["label"] if (collectibles and objective["type"] in ("collect_all",) or kit == "platformer" and collectibles) else ("Kills" if kit == "shooter" else "Score")
 
@@ -118,14 +137,17 @@ def build_config(ir: Dict[str, Any], assets: Optional[List[Dict[str, Any]]] = No
         prop_count = 70
     elif kit == "blank":
         half_size = 80.0
-    world_gen = build_world_recipe(
-        seed=seed,
-        environment=environment,
-        kit=kit,
-        half_size=half_size,
-        prop_count=prop_count,
-        look_tier=str(look.get("tier", "standard")),
-    )
+    if kit == "puzzle2d":
+        world_gen = {"enabled": False, "props": {"count": 0}}
+    else:
+        world_gen = build_world_recipe(
+            seed=seed,
+            environment=environment,
+            kit=kit,
+            half_size=half_size,
+            prop_count=prop_count,
+            look_tier=str(look.get("tier", "standard")),
+        )
 
     return {
         "title": game.get("title", "Game"),
@@ -139,19 +161,21 @@ def build_config(ir: Dict[str, Any], assets: Optional[List[Dict[str, Any]]] = No
         "enemies": {"count": 12, "max_alive": 6, "boss": any(e.get("type") == "boss" for e in enemies) or "boss" in win, "types": enemy_types, "heal_drop": 0.18},
         "collectibles": collectibles,
         "objective": objective,
-        "hud": {"score_label": score_label, "show_health": kit in ("shooter", "runner", "platformer"), "win_text": "FINISHED!" if kit == "racing" else "VICTORY", "lose_text": "GAME OVER"},
+        "hud": {"score_label": score_label, "show_health": kit in ("shooter", "runner", "platformer"), "win_text": "FINISHED!" if kit in ("racing", "puzzle2d") else "VICTORY", "lose_text": "GAME OVER"},
         "controls": controls,
-        "props": {"scenes": _scene_paths(assets), "count": int(world_gen["props"]["count"])},
-        "ground_material": _material(assets),
-        "surfaces": _surfaces(assets),
+        "props": {"scenes": [] if kit == "puzzle2d" else _scene_paths(assets), "count": 0 if kit == "puzzle2d" else int(world_gen["props"]["count"])},
+        "ground_material": None if kit == "puzzle2d" else _material(assets),
+        "surfaces": {} if kit == "puzzle2d" else _surfaces(assets),
         "look": look,
         "world_gen": world_gen,
         "arena": int(arena),
         "orientation": KITS[kit]["orientation"],
         "perks": PERKS[kit],
         "hints": HINTS[kit],
-        "actors": _actors(assets),
-        "furniture": _furniture(assets),
+        "actors": {} if kit == "puzzle2d" else _actors(assets),
+        "furniture": {} if kit == "puzzle2d" else _furniture(assets),
+        **({"gameplay": {"mode": _guess_fill_mode(ir)}} if kit == "puzzle2d" else {}),
+        **({"editor": {"enabled": "auto"}} if kit == "puzzle2d" else {}),
     }
 
 
@@ -172,6 +196,14 @@ MAIN_SCENE = """[gd_scene load_steps=2 format=3]
 [ext_resource type="Script" path="res://scripts/kit/{script}" id="1"]
 
 [node name="Main" type="Node3D"]
+script = ExtResource("1")
+"""
+
+MAIN_SCENE_2D = """[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/kit/{script}" id="1"]
+
+[node name="Main" type="Node2D"]
 script = ExtResource("1")
 """
 
@@ -197,6 +229,7 @@ PERKS: Dict[str, List[Dict[str, Any]]] = {
     ],
     "blank": [{"id": "health", "label": "Tough skin", "desc": "+25 max health per level", "max": 3, "cost": 40}],
     "story": [],
+    "puzzle2d": [],
 }
 
 HINTS: Dict[str, List[str]] = {
@@ -206,6 +239,7 @@ HINTS: Dict[str, List[str]] = {
     "platformer": ["Left stick runs", "Tap JUMP - hold for a higher jump", "Watch moving and crumbling platforms", "Stomp enemies from above"],
     "blank": ["Left stick moves", "Collect the glowing orbs", "Tap ACT for a hint"],
     "story": ["Tap to advance the dialogue", "Your choices change how people feel about you", "Gold choices cost shards but open special paths"],
+    "puzzle2d": ["Tap one bottle, then another to pour", "Only pour onto empty or the same colour", "UNDO when you pour wrong", "Stuck? Restart from the pause menu"],
 }
 
 PROJECT_GODOT = """config_version=5
@@ -303,6 +337,20 @@ def _copy_script_tree(source: Path, destination: Path) -> None:
         shutil.copy(path, destination / path.name)
 
 
+def _write_levels_pack(project_path: Path, config: Dict[str, Any]) -> int:
+    """Generate and validate a starter levels.json for the puzzle2d kit."""
+    from gamefactory.levels import generate_pack, validate_pack
+
+    mode = str((config.get("gameplay") or {}).get("mode", "auto"))
+    count = int((config.get("objective") or {}).get("target", 12))
+    pack = generate_pack(mode, count=max(count, 6), seed=int(config.get("seed", 7)))
+    errors, _ = validate_pack(pack)
+    if errors:
+        raise ValueError(f"generated levels.json failed validation: {errors[:3]}")
+    (project_path / "levels.json").write_text(json.dumps(pack, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return len(pack["levels"])
+
+
 def scaffold_project(ir: Dict[str, Any], project_path: Path, assets: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
     """Write a bootable Godot project for the IR's genre kit.
 
@@ -332,15 +380,19 @@ def scaffold_project(ir: Dict[str, Any], project_path: Path, assets: Optional[Li
         config["story_shards"] = any(c.get("premium") for n in story["nodes"] for c in n.get("choices", []))
         config["objective"]["intro"] = story.get("logline", "")
 
-    config["textures"] = write_textures(project_path, config["palette"]["ground"], config["palette"]["accent"], config["seed"])
+    config["textures"] = {} if kit == "puzzle2d" else write_textures(project_path, config["palette"]["ground"], config["palette"]["accent"], config["seed"])
     # Exploration kits get the full heightfield bake (terrain + foliage + buildings).
     if kit in ("shooter", "blank"):
         _attach_baked_world(project_path, config)
+    if kit == "puzzle2d":
+        level_count = _write_levels_pack(project_path, config)
+        config["objective"]["target"] = level_count
     (project_path / "game_config.json").write_text(json.dumps(config, indent=2))
     if kit == "story":
         (project_path / "story.json").write_text(json.dumps(story, indent=2, ensure_ascii=False), encoding="utf-8")
     (project_path / "scenes" / "main").mkdir(parents=True, exist_ok=True)
-    (project_path / "scenes" / "main" / "Main.tscn").write_text(MAIN_SCENE.format(script=KITS[kit]["script"]))
+    scene_template = MAIN_SCENE_2D if kit == "puzzle2d" else MAIN_SCENE
+    (project_path / "scenes" / "main" / "Main.tscn").write_text(scene_template.format(script=KITS[kit]["script"]))
     (project_path / "scenes" / "main" / "Title.tscn").write_text(TITLE_SCENE)
 
     portrait = config["orientation"] == "portrait"

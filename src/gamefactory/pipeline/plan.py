@@ -127,6 +127,12 @@ FEATURES_BY_KIT: Dict[str, List[Dict[str, str]]] = {
         {"id": "hud", "title": "HUD, goal and end screens", "detail": "Objective, feedback, win and lose, restart."},
         {"id": "juice", "title": "Look and game feel", "detail": "Lighting, effects, audio and polish."},
     ],
+    "puzzle2d": [
+        {"id": "levels", "title": "Level pack and difficulty ramp", "detail": "Edit res://levels.json (or regenerate with `gamefactory levels new --mode <mode>`): 8-15 levels that ramp colours/bottles or bus capacity. Keep every level solvable — `gamefactory levels validate` must report no errors. Do not hand-write unsolvable water-sort levels."},
+        {"id": "core", "title": "Core mechanic feel", "detail": "Tune the active mode's feel on the existing puzzle2d kit: pour rules/undo and bottle pacing, boarding walk speed, pin physics — small edits in the kit scripts and gameplay.* config. Keep tap-first controls."},
+        {"id": "flow", "title": "Level flow and progress", "detail": "Level number HUD, stuck messages, saved progress across restarts (Save already stores the furthest level via Save.data['levels']), and the pack-complete win screen."},
+        {"id": "juice", "title": "Vector look and game feel", "detail": "Flat vector palette from the brief via palette.* and gameplay.colours.*, tweens on pours/boarding/pins, Sfx feedback. No 3D assets needed for this kit."},
+    ],
 }
 
 
@@ -178,6 +184,10 @@ DEEP_EXTRAS: Dict[str, List[Dict[str, str]]] = {
     "story": [
         {"id": "relationship", "title": "One relationship that changes an ending", "detail": "Acceptance: a choice in story.json changes a later line or ending. Do not rewrite Story.gd."},
         {"id": "shard-choice", "title": "One premium choice", "detail": "Acceptance: one choice spends shards via the existing story fields and Save. The engine scripts stay untouched."},
+    ],
+    "puzzle2d": [
+        {"id": "continue", "title": "Continue from the title screen", "detail": "Acceptance: finishing a level stores the furthest level via Save (the kit writes Save.data['levels']), and the Title screen shows CONTINUE when a run is in progress. Extend Title.gd behaviour, not the kit loop."},
+        {"id": "skip-perk", "title": "Skip-level perk", "detail": "Acceptance: one perk (PERKS in game_config.json) buys a level skip with Save.buy_perk, and the stuck overlay in the kit scripts uses it. Keep the base pour/board/pull loop unchanged."},
     ],
 }
 

@@ -62,7 +62,7 @@ def test_build_config_embeds_world_gen():
 
 
 def test_scaffold_copies_worldgen_script(tmp_path):
-    ir = create_ir_from_prompt("", phase1_understand("A cozy puzzle game about collecting glowing orbs in a forest"))
+    ir = create_ir_from_prompt("", phase1_understand("A cozy game about collecting glowing orbs in a forest"))
     config = scaffold_project(ir, tmp_path)
     assert (tmp_path / "scripts" / "common" / "WorldGen.gd").exists()
     assert (tmp_path / "scripts" / "common" / "World.gd").exists()

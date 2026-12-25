@@ -42,8 +42,8 @@ class EntitySpec(BaseModel):
 
 class GameSpec(BaseModel):
     title: str
-    kit: Literal["shooter", "racing", "runner", "platformer", "blank", "story"] = Field(
-        description="shooter: FPS, third-person, top-down shooters, survival, wave defense, brawlers. racing: kart/car racing. runner: endless lane runner. platformer: side-view jumping. story: Episode-style interactive romance/drama with dialogue and choices. blank: puzzle, simulation, adventure or anything else."
+    kit: Literal["shooter", "racing", "runner", "platformer", "blank", "story", "puzzle2d"] = Field(
+        description="shooter: FPS, third-person, top-down shooters, survival, wave defense, brawlers. racing: kart/car racing. runner: endless lane runner. platformer: side-view jumping. story: Episode-style interactive romance/drama with dialogue and choices. blank: simulation, adventure or anything 3D without combat cues. puzzle2d: 2D fill/puzzle hyper-casual games — bottle fill/water sort, bus fill/colour bus, save me/pull-pin, match-3 and other tap puzzles."
     )
     genre: List[str]
     dimension: Literal["2D", "3D"]
@@ -428,6 +428,7 @@ SFX_QUERIES = {
     "platformer": ("jump", "audio", "sfx"),
     "blank": ("pickup", "audio", "sfx"),
     "story": ("ui", "audio", "sfx"),
+    "puzzle2d": ("ui", "audio", "sfx"),
 }
 
 
@@ -512,18 +513,21 @@ def find_assets(state: FactoryState) -> Dict[str, Any]:
     environment = world.get("environment", "forest")
 
     wanted: List[tuple] = []
-    if kit == "story":
+    if kit == "puzzle2d":
+        # A flat 2D vector game needs no 3D assets at all — only SFX.
+        wanted.append(_sfx_query(kit))
+        ir.setdefault("entities", [])
+    elif kit == "story":
         wanted += _story_queries(ir.get("story", {}))
         ir.setdefault("entities", [])
     for index, entity in enumerate(ir.get("entities", [])):
         query = entity.get("asset_query") or entity.get("id", "").replace("_", " ")
         if query and entity.get("type") != "enemy":
             wanted.append((query, "model", "hero" if index == 0 else "scenery"))
-    if kit != "story":
+    if kit not in ("story", "puzzle2d"):
         wanted += _surface_queries(environment, kit)
-    if not any(role == "ground" for _, _, role in wanted):
-        wanted.append((f"{environment} ground", "texture", "ground"))
-    if kit != "story":
+        if not any(role == "ground" for _, _, role in wanted):
+            wanted.append((f"{environment} ground", "texture", "ground"))
         tree_query = {
             "snow": "snowy pine tree",
             "mountain": "alpine pine tree",
@@ -533,9 +537,10 @@ def find_assets(state: FactoryState) -> Dict[str, Any]:
         }.get(_normalize_env(environment), f"{environment} tree")
         wanted.append((tree_query, "model", "scenery"))
         wanted += _pack_queries(environment, kit)
-    wanted.append(_sfx_query(kit))
-    sky_words = {"sunset": "sunset sky", "night": "night sky", "overcast": "overcast clouds sky", "neon": "night sky", "daylight": "clear sky"}
-    wanted.append((sky_words.get(_look(ir, environment, kit)["preset"], "clear sky"), "hdri", "sky"))
+    if kit != "puzzle2d":
+        wanted.append(_sfx_query(kit))
+        sky_words = {"sunset": "sunset sky", "night": "night sky", "overcast": "overcast clouds sky", "neon": "night sky", "daylight": "clear sky"}
+        wanted.append((sky_words.get(_look(ir, environment, kit)["preset"], "clear sky"), "hdri", "sky"))
 
     def pick(item: tuple, skip: frozenset = frozenset()) -> Optional[AssetRecord]:
         results = search_assets(item[0], item[1], limit=1 + len(skip), max_polycount=budget if item[1] in ("model", "pack", "character") else None)

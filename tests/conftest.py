@@ -9,11 +9,15 @@ os.environ["GAMEFACTORY_WORKSPACE"] = str(_WORKSPACE)
 os.environ["GAMEFACTORY_STATE"] = str(_WORKSPACE)
 os.environ["GAMEFACTORY_DB"] = str(_WORKSPACE / "server.sqlite")
 
-shutil.copytree(
-    REPO_ROOT / "examples" / "zombie-survival",
-    _WORKSPACE / "project",
-    ignore=shutil.ignore_patterns("game.json", "assets.json"),
-)
+# The example project is optional (not shipped in every clone); tests that need
+# the workspace project build their own.
+_example = REPO_ROOT / "examples" / "zombie-survival"
+if _example.is_dir():
+    shutil.copytree(
+        _example,
+        _WORKSPACE / "project",
+        ignore=shutil.ignore_patterns("game.json", "assets.json"),
+    )
 
 
 def pytest_sessionfinish(session, exitstatus):
