@@ -333,7 +333,7 @@ def _copy_script_tree(source: Path, destination: Path) -> None:
     if not source.is_dir():
         return
     destination.mkdir(parents=True, exist_ok=True)
-    for path in (*source.glob("*.gd"), *source.glob("*.gdshader")):
+    for path in (*source.glob("*.gd"), *source.glob("*.gdshader"), *source.glob("*.md")):
         shutil.copy(path, destination / path.name)
 
 
