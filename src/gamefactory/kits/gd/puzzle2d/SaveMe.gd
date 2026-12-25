@@ -95,6 +95,7 @@ var hero: Hero
 var total_coins: int = 0
 var collected: int = 0
 var done: bool = false
+var moves: int = 0
 var level_data: Dictionary = {}
 
 
@@ -108,6 +109,7 @@ func _ready() -> void:
 	total_coins = 0
 	collected = 0
 	done = false
+	moves = 0
 	view = get_viewport().get_visible_rect().size
 	_rebuild()
 	get_viewport().size_changed.connect(_relayout)
@@ -198,7 +200,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
 		_pull_pin_at((event as InputEventScreenTouch).position)
 		get_viewport().set_input_as_handled()
-	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed and not DisplayServer.is_touchscreen_available():
 		_pull_pin_at((event as InputEventMouseButton).position)
 		get_viewport().set_input_as_handled()
 
@@ -223,6 +225,7 @@ func _pull_pin_at(point: Vector2) -> void:
 	tween.tween_property(closest, "position:x", closest.position.x + 360.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	tween.parallel().tween_property(closest, "modulate:a", 0.0, 0.35)
 	tween.tween_callback(closest.queue_free)
+	moves += 1
 	Sfx.play("jump")
 	changed.emit()
 
