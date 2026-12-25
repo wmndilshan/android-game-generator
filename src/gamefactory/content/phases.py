@@ -9,6 +9,7 @@ GENRE_WORDS = {
     "runner": ("runner", "endless", "dash"),
     "platformer": ("platformer", "platform", "parkour", "climb", "hopper"),
     "puzzle": ("puzzle", "match", "logic"),
+    "fill": ("bottle", "water sort", "liquid sort", "sort", "pour", "fill", "bus", "boarding", "queue", "save me", "pull the pin", "pull pin", "pin pull", "pin rescue", "rescue", "hyper casual", "hyper-casual", "match-3", "sokoban", "sorting"),
     "survival": ("survival", "survive", "zombie", "wave"),
     "shooter": ("shooter", "shoot", "fps", "gun", "blaster", "sniper"),
     "action": ("action", "fight", "combat", "sword", "dungeon", "crawler"),
@@ -19,7 +20,7 @@ GENRE_WORDS = {
 ENVIRONMENTS = ("seaside", "coast", "harbor", "village", "factory", "swamp", "volcano", "farm", "forest", "desert", "city", "space", "dungeon", "island", "snow", "jungle", "canyon", "beach", "mountain", "cave", "arctic", "town", "ocean", "moon")
 ENEMY_WORDS = ("zombie", "monster", "robot", "alien", "skeleton", "soldier", "bandit", "ghost", "demon", "drone", "slime", "bug", "spider", "wolf", "pirate", "ninja", "goblin", "enemy", "enemies")
 COLLECTIBLE_WORDS = ("coin", "gem", "star", "crystal", "orb", "treasure", "fruit", "key", "collect", "pickup")
-TITLE_NOUN = {"racing": "Racer", "runner": "Runner", "platformer": "Hopper", "puzzle": "Puzzle", "survival": "Survival", "shooter": "Shooter", "action": "Quest", "adventure": "Expedition", "horror": "Nights", "story": "Stories"}
+TITLE_NOUN = {"racing": "Racer", "runner": "Runner", "platformer": "Hopper", "puzzle": "Puzzle", "fill": "Fill", "survival": "Survival", "shooter": "Shooter", "action": "Quest", "adventure": "Expedition", "horror": "Nights", "story": "Stories"}
 
 
 def _has(text: str, words: tuple) -> bool:
@@ -37,8 +38,12 @@ def phase1_understand(prompt: str) -> Dict[str, Any]:
         camera = "top_down"
     elif "platformer" in genres or re.search(r"\bside\b|side[- ]scroll", text):
         camera = "side"
+    elif "fill" in genres:
+        camera = "fixed"
     else:
         camera = "third_person"
+    if "fill" in genres:
+        dimension = "2D"
     environment = next((env for env in ENVIRONMENTS if re.search(rf"\b{env}\b", text)), "forest")
 
     entities: List[Dict[str, Any]] = []
@@ -82,8 +87,32 @@ def phase1_understand(prompt: str) -> Dict[str, Any]:
     else:
         win = {"type": "kill_all"}
 
-    orientation = "portrait" if "runner" in genres or "story" in genres else "landscape"
+    orientation = "portrait" if "runner" in genres or "story" in genres or "fill" in genres else "landscape"
     ui = ["health_bar"] + (["score"] if collectible_word else []) + (["boss_health_bar"] if "boss" in text else [])
+    if "fill" in genres:
+        ui = ["score", "level_label"]
+        # Carry the specific fill-family mode into the IR so scaffolding
+        # (gamefactory.levels) can generate the right level pack.
+        mode = ""
+        if _has(text, ("bottle", "water sort", "liquid", "pour", "sort")):
+            mode = "water_sort"
+        elif _has(text, ("bus", "boarding", "seats", "queue")):
+            mode = "bus_fill"
+        elif _has(text, ("save me", "pull the pin", "pull pin", "pin", "rescue")):
+            mode = "save_me"
+        return {
+            "title": title,
+            "game": {"title": title, "genre": genres, "dimension": dimension, "camera": camera, "orientation": orientation},
+            "player": {"type": "character", "movement": "tap", "health": 100, "speed": 5.0},
+            "world": {"environment": environment, "levels": 1, "lighting": "day"},
+            "entities": entities,
+            "mechanics": mechanics + ["taps", "levels"] + ([mode] if mode else []),
+            "ui": ui,
+            "audio": ["background_music"],
+            "input": {"move": "tap", "look": "none", "action": "tap", "jump": "none"},
+            "win_condition": win,
+            "lose_condition": {"type": "hazards"},
+        }
     return {
         "title": title,
         "game": {"title": title, "genre": genres, "dimension": dimension, "camera": camera, "orientation": orientation},

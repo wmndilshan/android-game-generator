@@ -14,6 +14,7 @@ KITS = {
     "platformer": {"script": "Platformer.gd", "orientation": "landscape"},
     "blank": {"script": "Blank.gd", "orientation": "landscape"},
     "story": {"script": "Story.gd", "orientation": "portrait"},
+    "puzzle2d": {"script": "Puzzle2D.gd", "orientation": "portrait"},
 }
 
 KEYWORDS = {
@@ -21,8 +22,17 @@ KEYWORDS = {
     "racing": ("racing", "race", "kart", "drift", "driving", "car "),
     "runner": ("runner", "endless", "infinite run", "dash"),
     "platformer": ("platform", "parkour", "climb", "hop", "jumper"),
+    # 2D fill/puzzle family (bottle fill, water sort, bus fill, colour bus, save me/pull pin, match-3 ...).
+    # Checked before blank so puzzle prompts stop landing on the 3D orb-collection baseline.
+    "puzzle2d": (
+        "bottle fill", "bottle sort", "bottle", "water sort", "liquid sort", "sort puzzle", "sort game", "sort",
+        "bus fill", "bus filling", "bus", "color bus", "colour bus", "fill the bus", "filling", "fill",
+        "save me", "saveme", "pull the pin", "pull pin", "pin pull", "pin rescue", "rescue the",
+        "hyper casual", "hyper-casual", "hypercasual", "2d puzzle", "2d game", "puzzle game",
+        "puzzle", "match-3", "match3", "match three", "sokoban", "vector style",
+    ),
     # Keep blank narrow: adventure/survival without combat cues fall through to shooter defaults otherwise.
-    "blank": ("puzzle", "sokoban", "match-3", "tycoon", "idle clicker", "card game", "board game", "sandbox builder"),
+    "blank": ("tycoon", "idle clicker", "card game", "board game", "sandbox builder"),
 }
 
 PALETTES: Dict[str, Dict[str, str]] = {
@@ -66,11 +76,11 @@ def choose_kit(ir: Dict[str, Any]) -> Dict[str, str]:
         camera = ir.get("game", {}).get("camera", "third_person")
         if declared == "shooter":
             return {"kit": "shooter", "camera": camera if camera in ("first_person", "third_person", "top_down") else "third_person"}
-        return {"kit": declared, "camera": {"platformer": "side", "blank": "top_down", "story": "fixed"}.get(declared, "chase")}
+        return {"kit": declared, "camera": {"platformer": "side", "blank": "top_down", "story": "fixed", "puzzle2d": "fixed"}.get(declared, "chase")}
     text = _text(ir)
     for kit, words in KEYWORDS.items():
         if any(word in text for word in words):
-            return {"kit": kit, "camera": {"platformer": "side", "blank": "top_down", "story": "fixed"}.get(kit, "chase")}
+            return {"kit": kit, "camera": {"platformer": "side", "blank": "top_down", "story": "fixed", "puzzle2d": "fixed"}.get(kit, "chase")}
     camera = ir.get("game", {}).get("camera", "third_person")
     if camera not in ("first_person", "third_person", "top_down"):
         camera = "third_person"
@@ -140,5 +150,3 @@ def _surfaces(assets: List[Dict[str, Any]]) -> Dict[str, str]:
 
 def _material(assets: List[Dict[str, Any]]) -> Optional[str]:
     return _surfaces(assets).get("ground")
-
-
