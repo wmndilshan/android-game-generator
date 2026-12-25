@@ -227,10 +227,6 @@ func _pull_pin_at(point: Vector2) -> void:
 	changed.emit()
 
 
-class Coin2 extends RigidBody2D:
-	pass
-
-
 func _on_hero_body(body: Node) -> void:
 	if done or Game.over:
 		return
@@ -247,10 +243,6 @@ func _on_hero_body(body: Node) -> void:
 		done = true
 		Sfx.play("lose")
 		failed.emit()
-
-
-class Hazard2 extends RigidBody2D:
-	pass
 
 
 func celebrate() -> void:

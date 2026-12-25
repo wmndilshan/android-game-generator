@@ -105,13 +105,13 @@ func setup(data: Dictionary) -> void:
 	if typeof(raw_queues) == TYPE_ARRAY:
 		for entry: Variant in raw_queues:
 			if typeof(entry) == TYPE_DICTIONARY:
-					var qname := str((entry as Dictionary).get("color", "red"))
-					queues.append({
-						"colour_name": qname,
-						"colour": colours.get(qname, Color.WHITE),
-						"count": int((entry as Dictionary).get("count", 0)),
-						"node": null,
-					})
+				var qname := str((entry as Dictionary).get("color", "red"))
+				queues.append({
+					"colour_name": qname,
+					"colour": colours.get(qname, Color.WHITE),
+					"count": int((entry as Dictionary).get("count", 0)),
+					"node": null,
+				})
 	if buses.is_empty():
 		buses.append({"colour_name": "red", "colour": colours["red"], "capacity": 4, "boarded": 0, "departed": false, "node": null})
 	if queues.is_empty():
@@ -241,10 +241,6 @@ func _tap(position: Vector2) -> void:
 			return
 
 
-class Walker2 extends Node2D:
-	pass
-
-
 func _board(queue: Dictionary) -> void:
 	var colour_name: String = queue["colour_name"]
 	var bus_entry: Dictionary = {}
@@ -278,10 +274,6 @@ func _board(queue: Dictionary) -> void:
 			Sfx.play("pickup", -6.0)
 
 
-class WalkerX extends Node2D:
-	pass
-
-
 func _rider_arrived(queue: Dictionary, bus_entry: Dictionary, walker: Walker) -> void:
 	if is_instance_valid(walker):
 		walker.queue_free()
@@ -302,10 +294,6 @@ func _rider_arrived(queue: Dictionary, bus_entry: Dictionary, walker: Walker) ->
 		await get_tree().create_timer(0.55).timeout
 		busy = false
 		solved.emit()
-
-
-class WalkerY extends Node2D:
-	pass
 
 
 func _depart(bus_entry: Dictionary) -> void:
