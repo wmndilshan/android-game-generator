@@ -244,7 +244,7 @@ func _preview_water_sort() -> void:
 	if typeof(bottles) == TYPE_ARRAY:
 		for entry: Variant in bottles:
 			entries.append(entry if typeof(entry) == TYPE_ARRAY else [])
-	var positions := BottleFill.layout_positions(entries.size(), Vector2(720.0, 1280.0), capacity * 46.0 + 30.0)
+	var positions := BottleFill.layout_positions(entries.size(), Vector2(720.0, 1280.0), capacity * 52.0 + 30.0)
 	for index in range(entries.size()):
 		var node := Bottle.new()
 		node.capacity = capacity
