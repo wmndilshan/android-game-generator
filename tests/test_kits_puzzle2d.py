@@ -71,6 +71,7 @@ def test_scaffold_project_builds_2d_project(tmp_path):
     assert (project / "scripts" / "kit" / "BusFill.gd").is_file()
     assert (project / "scripts" / "kit" / "SaveMe.gd").is_file()
     assert (project / "scripts" / "kit" / "Editor2D.gd").is_file()
+    assert (project / "scripts" / "kit" / "AUTHORING.md").is_file()
     assert (project / "scripts" / "common" / "Levels.gd").is_file()
     # 3D-only kit entries are absent from the config
     game_config = json.loads((project / "game_config.json").read_text())
