@@ -82,11 +82,13 @@ var queues: Array[Dictionary] = []  # {colour_name, colour, count, node}
 var view: Vector2 = Vector2(720.0, 1280.0)
 var busy: bool = false
 var _boarding: int = 0
+var moves: int = 0
 
 
 func setup(data: Dictionary) -> void:
 	buses.clear()
 	queues.clear()
+	moves = 0
 	var colours := colour_table()
 	var raw_buses: Variant = data.get("buses", [])
 	if typeof(raw_buses) == TYPE_ARRAY:
@@ -226,7 +228,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
 		_tap((event as InputEventScreenTouch).position)
 		get_viewport().set_input_as_handled()
-	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed and not DisplayServer.is_touchscreen_available():
 		_tap((event as InputEventMouseButton).position)
 		get_viewport().set_input_as_handled()
 
@@ -256,6 +258,7 @@ func _board(queue: Dictionary) -> void:
 		_reject(queue, "No seats left for that colour")
 		return
 	var riders := mini(int(queue["count"]), free)
+	moves += 1
 	var queue_node: QueueGroup = queue["node"]
 	var bus: Bus = bus_entry["node"]
 	_boarding += riders

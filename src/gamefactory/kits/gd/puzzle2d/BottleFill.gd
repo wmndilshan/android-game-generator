@@ -31,6 +31,7 @@ var capacity: int = 4
 var bottles: Array[PackedStringArray] = []  # colour names, bottom -> top
 var selected: int = -1
 var history: Array[Array] = []
+var moves: int = 0
 var busy: bool = false
 var view: Vector2 = Vector2(720.0, 1280.0)
 var _nodes: Array[Bottle] = []
@@ -51,6 +52,7 @@ func setup(data: Dictionary) -> void:
 	if bottles.is_empty():
 		bottles = [PackedStringArray(["red", "blue"]), PackedStringArray(["red", "blue"])]
 	history.clear()
+	moves = 0
 	selected = -1
 
 
@@ -211,7 +213,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
 		_tap((event as InputEventScreenTouch).position)
 		get_viewport().set_input_as_handled()
-	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed and not DisplayServer.is_touchscreen_available():
 		_tap((event as InputEventMouseButton).position)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.is_action("undo") and event.is_pressed():
@@ -271,6 +273,7 @@ func _reject(index: int, message: String) -> void:
 
 func _pour(source: int, target: int, amount: int) -> void:
 	history.append(_snapshot())
+	moves += 1
 	busy = true
 	var colour: String = bottles[source][bottles[source].size() - 1]
 	var from_node: Bottle = _nodes[source]
@@ -317,6 +320,7 @@ func _undo() -> void:
 	if history.is_empty() or busy:
 		return
 	var restore: Array = history.pop_back()
+	moves = maxi(moves - 1, 0)
 	bottles.clear()
 	for bottle in restore:
 		bottles.append(PackedStringArray(bottle))

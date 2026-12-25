@@ -20,6 +20,7 @@ var advance_lock: bool = false
 var _editor
 var _edit_button: Button
 var _backdrop: Node2D
+var _moves_label: Label
 
 
 func _ready() -> void:
@@ -30,6 +31,7 @@ func _ready() -> void:
 	add_child(levels)
 	hud = TouchHud.new()
 	add_child(hud)
+	_build_moves_label()
 	var level_count: int = levels.count()
 	if level_count == 0:
 		levels.set_pack(_fallback_pack())
@@ -40,7 +42,43 @@ func _ready() -> void:
 		return
 	_load_level()
 	_add_edit_button()
-	Game.set_objective("Level %d / %d" % [levels.current + 1, levels.count()])
+
+
+func _build_moves_label() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 5
+	add_child(layer)
+	_moves_label = Label.new()
+	_moves_label.add_theme_font_size_override("font_size", 22)
+	_moves_label.add_theme_color_override("font_color", Color.WHITE)
+	_moves_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.85))
+	_moves_label.add_theme_constant_override("outline_size", 6)
+	_moves_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_moves_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_moves_label)
+	_layout_moves_label()
+	get_viewport().size_changed.connect(_layout_moves_label)
+
+
+func _layout_moves_label() -> void:
+	if _moves_label == null:
+		return
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	_moves_label.position = Vector2(view.x / 2.0 - 160.0, 102.0)
+	_moves_label.size = Vector2(320.0, 30.0)
+
+
+func _update_moves_label() -> void:
+	if _moves_label == null:
+		return
+	if mode == null or not is_instance_valid(mode):
+		_moves_label.text = ""
+		return
+	var value: Variant = mode.get("moves")
+	if value == null:
+		_moves_label.text = ""
+	else:
+		_moves_label.text = "Moves %d" % [int(value)]
 
 
 func _editor_requested() -> bool:
@@ -107,8 +145,11 @@ func _load_level() -> void:
 		mode.connect("failed", _on_failed)
 	if mode.has_signal("stuck"):
 		mode.connect("stuck", _on_stuck)
-	var hint: String = mode.call("objective_hint") if mode.has_method("objective_hint") else ""
-	Game.set_objective("%s — Level %d / %d" % [hint, levels.current + 1, levels.count()])
+	if mode.has_method("objective_text"):
+		Game.set_objective(str(mode.call("objective_text")))
+	if mode.has_signal("changed"):
+		mode.connect("changed", _update_moves_label)
+	_update_moves_label()
 
 
 func _add_edit_button() -> void:
