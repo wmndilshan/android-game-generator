@@ -8,14 +8,14 @@ signal stuck
 signal changed
 
 const DEFAULT_COLOURS := {
-	"red": Color("#e6504a"),
-	"blue": Color("#3f7ce0"),
-	"yellow": Color("#f3c74d"),
-	"green": Color("#5ab96b"),
-	"purple": Color("#a465d8"),
-	"orange": Color("#f2913d"),
-	"cyan": Color("#4ecfe3"),
-	"pink": Color("#f284b5"),
+	"red": Color("#e8433a"),
+	"blue": Color("#3a6df0"),
+	"yellow": Color("#f5c518"),
+	"green": Color("#3fb95a"),
+	"purple": Color("#9a5ce6"),
+	"orange": Color("#f28a26"),
+	"cyan": Color("#22c1e8"),
+	"pink": Color("#ee6fa8"),
 }
 
 
@@ -85,14 +85,19 @@ static func layout_positions(count: int, view: Vector2, total_height: float) -> 
 	var positions: Array[Vector2] = []
 	var columns := 2 if count <= 6 else 3
 	var rows := ceili(float(count) / columns)
-	var spacing_x := minf(view.x / (columns + 0.6), 210.0)
-	var spacing_y := total_height + 110.0
+	var spacing_x := minf(view.x / (columns + 0.6), 250.0)
+	var band_top := 210.0
+	var band_bottom := maxf(view.y - 230.0, band_top + total_height)
+	var band := band_bottom - band_top
+	var spacing_y := minf((band - total_height) / maxf(rows - 1.0, 1.0), total_height + 130.0)
+	var grid_height := (rows - 1) * spacing_y + total_height
+	var base_y := (band_top + band_bottom) / 2.0 - grid_height / 2.0 + total_height
 	for index in range(count):
 		var row := index / columns
 		var column := index % columns
 		var in_row := mini(columns, count - row * columns)
 		var x := view.x / 2.0 + (float(column) - (float(in_row) - 1.0) / 2.0) * spacing_x
-		var y := 300.0 + (rows - 1 - row) * spacing_y
+		var y := base_y + (rows - 1 - row) * spacing_y
 		positions.append(Vector2(x, y))
 	return positions
 
@@ -103,7 +108,7 @@ func _build() -> void:
 			node.queue_free()
 	_nodes.clear()
 	var table := colours()
-	var positions := layout_positions(bottles.size(), view, capacity * 46.0 + 30.0)
+	var positions := layout_positions(bottles.size(), view, capacity * 52.0 + 30.0)
 	for index in range(bottles.size()):
 		var node := Bottle.new()
 		node.capacity = capacity
@@ -233,6 +238,11 @@ func _tap(position: Vector2) -> void:
 			return
 		selected = index
 		Sfx.play("pickup")
+		if is_instance_valid(_nodes[index]):
+			var bounce := create_tween()
+			bounce.tween_property(_nodes[index], "scale", Vector2(1.08, 1.08), 0.09)
+			bounce.tween_property(_nodes[index], "scale", Vector2(1.04, 1.04), 0.07)
+			bounce.tween_property(_nodes[index], "scale", Vector2.ONE, 0.07)
 		_refresh()
 		return
 	if selected == index:

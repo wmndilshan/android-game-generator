@@ -12,6 +12,14 @@ const MODE_SCRIPTS := {
 
 const EDITOR_SCRIPT := preload("res://scripts/kit/Editor2D.gd")
 
+
+class Confetti extends Node2D:
+	var colour: Color = Color.WHITE
+
+	func _draw() -> void:
+		draw_rect(Rect2(-5.0, -7.0, 10.0, 14.0), colour)
+		draw_rect(Rect2(-5.0, -7.0, 10.0, 4.0), colour.lightened(0.35))
+
 var levels: Levels
 var mode: Node
 var mode_name: String = "water_sort"
@@ -160,8 +168,8 @@ func _add_edit_button() -> void:
 	add_child(layer)
 	_edit_button = Button.new()
 	_edit_button.text = "EDIT"
-	_edit_button.custom_minimum_size = Vector2(120.0, 64.0)
-	UiStyle.button(_edit_button, Color(0.25, 0.28, 0.35, 0.85), 22)
+	_edit_button.custom_minimum_size = Vector2(150.0, 84.0)
+	UiStyle.button(_edit_button, Color(0.3, 0.32, 0.4), 26)
 	_edit_button.pressed.connect(_open_editor)
 	layer.add_child(_edit_button)
 	_layout_edit_button()
@@ -200,6 +208,24 @@ func _close_editor(reload_pack: bool) -> void:
 	_load_level()
 
 
+func _celebrate_confetti() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var palette := [Color("#e8433a"), Color("#f5c518"), Color("#3fb95a"), Color("#3a6df0"), Color("#9a5ce6"), Color("#ee6fa8")]
+	for i in range(26):
+		var piece := Confetti.new()
+		piece.colour = palette[i % palette.size()]
+		add_child(piece)
+		piece.position = Vector2(rng.randf_range(40.0, maxf(view.x - 40.0, 80.0)), rng.randf_range(80.0, 220.0))
+		piece.rotation = rng.randf_range(-0.6, 0.6)
+		var fall := create_tween()
+		fall.tween_property(piece, "position:y", view.y + 40.0, rng.randf_range(1.4, 2.2)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		fall.parallel().tween_property(piece, "rotation", piece.rotation + rng.randf_range(-3.5, 3.5), 1.8)
+		fall.parallel().tween_property(piece, "modulate:a", 0.0, 1.0).set_delay(1.0)
+		fall.tween_callback(piece.queue_free)
+
+
 func _on_solved() -> void:
 	if advance_lock or Game.over:
 		return
@@ -208,6 +234,7 @@ func _on_solved() -> void:
 	Sfx.play("win")
 	if mode != null and mode.has_method("celebrate"):
 		mode.call("celebrate")
+	_celebrate_confetti()
 	var next := levels.current + 1
 	levels.save_progress(mini(next, levels.count() - 1))
 	var timer := get_tree().create_timer(1.1)
