@@ -150,3 +150,5 @@ def _surfaces(assets: List[Dict[str, Any]]) -> Dict[str, str]:
 
 def _material(assets: List[Dict[str, Any]]) -> Optional[str]:
     return _surfaces(assets).get("ground")
+
+
